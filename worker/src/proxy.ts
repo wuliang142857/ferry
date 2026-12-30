@@ -60,6 +60,7 @@ function isolateDownload(headers: Headers) {
     headers.set("Content-Security-Policy", "sandbox; default-src 'none'; base-uri 'none'; frame-ancestors 'none'");
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Referrer-Policy", "no-referrer");
+    headers.set("X-Robots-Tag", "noindex");
 
     const type = headers.get("Content-Type")?.split(";", 1)[0].trim().toLowerCase();
     if (type === "text/html" || type === "text/xml" || type === "application/xml" || type?.endsWith("+xml")) {

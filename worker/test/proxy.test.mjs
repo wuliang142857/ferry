@@ -73,14 +73,39 @@ after(async () => {
 });
 
 test("both address formats preserve upstream q values and raw query encoding", async () => {
-    for (const path of ["/search?q=books&page=2", "/search?q=" + target + "/other&x=+%20%2f%2F&k=&k=2"]) {
+    for (const path of ["/search?q=books&page=2&utm_source=upstream", "/search?q=" + target + "/other&x=+%20%2f%2F&k=&k=2"]) {
         for (const address of ["/" + target + path, "/?q=" + encodeURIComponent(target + path)]) {
             const response = await proxy(address);
             assert.equal(response.status, 200);
+            assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
             assert.equal(response.headers.get("Access-Control-Allow-Origin"), "*");
             assert.equal((await response.json()).url, path);
         }
     }
+});
+
+test("the sitemap and page metadata use this Worker origin and exclude download and campaign URLs", async () => {
+    const base = (await worker.url).origin;
+    const count = requests;
+    const robots = await (await proxy("/robots.txt")).text();
+    assert.ok(robots.includes("Sitemap: " + base + "/sitemap.xml"));
+    const sitemap = await proxy("/sitemap.xml");
+    assert.match(sitemap.headers.get("Content-Type"), /^application\/xml/);
+    const entries = Array.from((await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g), m => m[1]);
+    assert.deepEqual(entries, [base + "/", base + "/docs/"]);
+    for (const url of entries) {
+        const page = await fetch(url + "?utm_source=chatgpt.com");
+        assert.equal(page.status, 200);
+        assert.equal(page.headers.has("X-Robots-Tag"), false);
+        const html = await page.text();
+        assert.ok(html.includes(`rel="canonical" href="${url}"`));
+        assert.ok(html.includes(`property="og:image" content="${base}/ferry.png"`));
+        assert.doesNotMatch(html, /\{\{|chatgpt\.com/);
+    }
+    const image = await proxy("/ferry.png");
+    assert.equal(image.headers.get("Content-Type"), "image/png");
+    assert.equal(Buffer.from(await image.arrayBuffer()).toString("ascii", 1, 4), "PNG");
+    assert.equal(requests, count);
 });
 
 test("campaign links serve the homepage without turning invalid targets into pages", async () => {

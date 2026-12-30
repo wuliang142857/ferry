@@ -18,7 +18,11 @@ separate.
 
 - The homepage in `worker/src/index.html` and the Chrome and Firefox
   extensions in `extension/` generate links without the Go client or a token.
-- Keep the bare homepage public and downloads public by default. When
+- Keep the homepage, guide and discovery files in `worker/src/pages.ts`
+  public. Serve the homepage for GET and HEAD with no query or only UTM
+  parameters. Keep canonical links and the sitemap on the request origin.
+  Exclude proxied files from indexing with `X-Robots-Tag: noindex`.
+- Keep downloads public by default. When
   `FERRY_DOWNLOAD_TOKEN` is set, require `X-Ferry-Download-Token` on actual
   downloads. Always remove this header before forwarding. Preserve upstream
   `Authorization`. Keep secrets out of URLs, logs and browser packages.

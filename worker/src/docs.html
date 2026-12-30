@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{metadata}}
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: auto;
+            padding: 0 22px 64px;
+            max-width: 748px;
+            font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #344967;
+            background: linear-gradient(#f4f8ff, white 420px);
+        }
+        header, nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+        header { padding: 24px 0; justify-content: space-between; }
+        a { color: #1556cf; text-underline-offset: 3px; }
+        header a, nav a { font-size: 15px; font-weight: 600; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        a:focus-visible { outline: 2px solid #185adc; outline-offset: 4px; }
+        h1, h2, strong { color: #101f36; }
+        h1 { margin: 30px 0 12px; font-size: clamp(32px, 6vw, 46px); line-height: 1.1; letter-spacing: -.04em; }
+        h2 { margin: 36px 0 10px; font-size: 23px; line-height: 1.3; letter-spacing: -.02em; scroll-margin-top: 20px; }
+        p { margin: 0 0 14px; }
+        nav { border-block: 1px solid #dfe7f3; margin-top: 24px; padding: 14px 0; }
+        code { font: 14px/1.6 ui-monospace, monospace; overflow-wrap: anywhere; }
+        pre { white-space: pre-wrap; background: #eff5ff; padding: 16px; border-radius: 10px; color: #15386d; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/">← Create a proxy link</a>
+        <a href="https://github.com/wuliang142857/ferry">GitHub ↗</a>
+    </header>
+    <main>
+        <h1>How to use Ferry</h1>
+        <p>Ferry is a self-hosted download proxy that runs on Cloudflare Workers.
+            It fetches a file from its original host and streams it to the person who opens the link.</p>
+        <nav aria-label="On this page">
+            <a href="#links">Download links</a>
+            <a href="#resume">Resume</a>
+            <a href="#extensions">Extensions</a>
+            <a href="#client">Go client</a>
+            <a href="#deploy">Self-hosting</a>
+        </nav>
+
+        <h2 id="links">How do I download a GitHub release?</h2>
+        <p>In the release's <strong>Assets</strong> list, copy the link to the file you want.
+            Paste it into <a href="/">Destination URL</a>, select <strong>Copy</strong>
+            and open the new link. A link to the release page itself downloads an HTML file.</p>
+        <p>For a terminal download, prefix the public file URL with this instance's address.
+            This example downloads the checksums for Ferry's first GitHub release.</p>
+        <pre><code>curl -fS '{{origin}}/https://github.com/wuliang142857/ferry/releases/download/release/v0.7.0/SHA256SUMS' -o SHA256SUMS</code></pre>
+        <p>Direct HTTP and HTTPS links to other hosts also work if the operator allows them.
+            A host restriction can apply to the initial URL and every redirect.</p>
+
+        <h2 id="resume">Can I resume an interrupted download?</h2>
+        <p>Yes, if the file is unchanged and the final server supports byte ranges.
+            Set <code>FERRY_URL</code> to the link you copied, then use the same local filename each time.</p>
+        <pre><code>curl -fS -C - -o archive.zip "$FERRY_URL"</code></pre>
+        <p>Check the completed file against the publisher's checksum.
+            If the server ignores the range or the file has changed, start a fresh download.</p>
+
+        <h2 id="extensions">How do I install Ferry in Chrome or Firefox?</h2>
+        <p>Open <a href="/">Ferry</a> and choose <strong>Downloads</strong>.
+            Download the ZIP for your browser and follow the
+            <a href="https://github.com/wuliang142857/ferry#install-the-extension">installation steps</a>.
+            Firefox loads this ZIP as a temporary add-on.</p>
+        <p>In the extension, confirm the HTTPS address of the Worker you trust. Choose
+            <strong>Only listed</strong> to rewrite matching downloads on selected domains
+            or <strong>All except listed</strong> to exclude domains.
+            The extension requires a Worker that allows downloads without a token.</p>
+
+        <h2 id="client">When do I need the Go client?</h2>
+        <p>Use the client when an application expects an HTTP, HTTPS CONNECT or SOCKS5 proxy.
+            It accepts all three on <code>127.0.0.1:18080</code> by default.
+            You need a <a href="https://github.com/wuliang142857/ferry#run-the-local-proxy">Worker with a tunnel token</a>.
+            A regular download link works independently of the tunnel.</p>
+        <p>Some destinations block Cloudflare traffic. Cloudflare also restricts outbound TCP connections,
+            so a file that works through a download link may fail through the local proxy.</p>
+
+        <h2 id="deploy">How do I run my own download proxy?</h2>
+        <p>Use the <a href="https://github.com/wuliang142857/ferry#deploy-to-cloudflare">Cloudflare deployment guide</a>
+            or run <code>make deploy</code> from a checkout. Your Worker gets its own URL.
+            Create links on that instance and confirm its address in your browser extension.</p>
+        <p><strong>Keep private URLs off shared instances.</strong> Anyone with a proxy link can read
+            the original URL and its query parameters. For scripted downloads on your own Worker,
+            you can <a href="https://github.com/wuliang142857/ferry#control-access">require a download token or limit hosts</a>.</p>
+    </main>
+</body>
+</html>

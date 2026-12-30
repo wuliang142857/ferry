@@ -3,8 +3,20 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ferry · Proxy link generator</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath fill='%23185adc' d='M12 2h7v4h8l5 9H5l2-9h5ZM1 18h23l4-2h12l-8 9H5Zm-1 10h29l-3 3H0Z'/%3E%3C/svg%3E">
+    {{metadata}}
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Ferry",
+        "description": "A self-hosted download proxy powered by Cloudflare Workers.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web, macOS, Linux, Windows",
+        "softwareVersion": "{{version}}",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "downloadUrl": "https://github.com/wuliang142857/ferry/releases/tag/release/v{{version}}"
+    }
+    </script>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -91,6 +103,8 @@
         h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.045em; line-height: 1.15; }
         h1, .intro { text-align: center; }
         .intro { margin: 12px 0 30px; color: #536782; }
+        .guide { margin: 18px 0 0; text-align: center; font-size: 14px; color: #1556cf; }
+        .guide a:hover { text-decoration: underline; }
         .generator {
             padding: clamp(18px, 3vw, 30px);
             border: 1px solid #dfe7f3;
@@ -254,6 +268,7 @@
                 </button>
             </div>
         </div>
+        <p class="guide"><a href="/docs/">How to use Ferry →</a></p>
     </main>
     <div class="coast" aria-hidden="true">
         <svg viewBox="0 0 1440 214" fill="none" xmlns="http://www.w3.org/2000/svg">

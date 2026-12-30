@@ -2,3 +2,4 @@
 name = "ferry-test"
 main = "../src/index.ts"
 compatibility_date = "2026-12-17"
+rules = [{ type = "Data", globs = ["**/*.png"], fallthrough = true }]
