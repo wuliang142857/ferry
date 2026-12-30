@@ -119,11 +119,10 @@ popup. The homepage generates links using the address you opened.
 
 ## Get prebuilt packages
 
-Tagged builds appear on [GitHub Releases](https://github.com/wuliang142857/ferry/releases)
-when published. Until then, use the source instructions or download a
-successful `main` build from [Actions](https://github.com/wuliang142857/ferry/actions/workflows/check.yml)
-if you have access. Extract the outer Actions archive first. It contains
-the same files as a release rehearsal.
+Open **Downloads** on the [Ferry homepage](https://ferry.vibelab.tools/) to
+download the Chrome or Firefox extension or choose a Go client for your
+operating system and processor. The menu links to the version running on
+that instance. For other versions, see [GitHub Releases](https://github.com/wuliang142857/ferry/releases).
 
 Download `SHA256SUMS`, `SOURCE.txt` and the ZIPs you need from one build.
 Check the Git revision in `SOURCE.txt` against the release or workflow run.

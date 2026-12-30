@@ -13,11 +13,72 @@
             flex-direction: column;
             min-height: 100svh;
             color: #101f36;
-            background: #fcfdff;
+            background: linear-gradient(#fff, #f8fbff 88%);
             font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
-        main { width: min(660px, 100%); margin: 0 auto; padding: max(40px, 41svh - 128px) 22px 24px; }
-        .coast { margin-top: auto; display: grid; justify-items: center; overflow: hidden; }
+        header {
+            --gutter: clamp(16px, 4vw, 64px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px var(--gutter);
+        }
+        .brand, nav, nav button, nav a, #downloads h2 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .brand { font-size: 25px; font-weight: 750; letter-spacing: -.05em; }
+        nav { gap: 24px; font-size: 14px; font-weight: 600; }
+        a { color: inherit; text-decoration: none; }
+        :is(a, button):focus-visible { outline: 2px solid #185adc; outline-offset: 3px; }
+        button { font: inherit; cursor: pointer; border: 0; }
+        nav button, .github { min-height: 42px; color: #233651; }
+        nav button {
+            padding: 0 14px;
+            border-radius: 10px;
+            background: #edf4ff;
+            color: #154fb9;
+        }
+        nav button:hover, nav:has(:popover-open) button { background: #e0ecff; }
+        nav:has(:popover-open) .chevron { transform: rotate(180deg); }
+        .github:hover, #example:hover { color: #1247ae; }
+        #downloads {
+            inset: 68px var(--gutter) auto auto;
+            margin: 0;
+            width: min(358px, 100% - 32px);
+            max-height: calc(100dvh - 84px);
+            padding: 20px;
+            background: white;
+            color: #101f36;
+            border: 1px solid #dfe7f3;
+            border-radius: 16px;
+            box-shadow: 0 12px 40px #1939641c, 0 2px 6px #19396408;
+        }
+        #downloads h2 { font-size: 15px; margin: 0 0 12px; }
+        #downloads h2 a { margin-left: auto; font-size: 13px; font-weight: 500; }
+        #downloads a { color: #1556cf; }
+        #downloads a:hover { text-decoration: underline; }
+        .browsers, .platform, .release { display: flex; align-items: center; gap: 8px; }
+        .browsers a, .platform a {
+            justify-content: center;
+            min-height: 40px;
+            background: #f0f5ff;
+            border-radius: 8px;
+        }
+        .browsers a { flex: 1; }
+        .platform + .platform { margin-top: 6px; }
+        .platform a { width: 33%; font-size: 13px; text-align: center; }
+        .platform a:first-child { margin-left: auto; min-width: 94px; }
+        .browsers { border-bottom: 1px solid #e6ecf5; padding-bottom: 18px; margin-bottom: 16px; }
+        .release {
+            justify-content: space-between;
+            margin-top: 16px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        main { width: min(664px, 100%); margin: auto; padding: 38px 20px 24px; }
+        .coast { display: grid; justify-items: center; overflow: hidden; }
         .coast svg { width: max(100%, 860px); display: block; }
         @media (max-width: 720px) {
             .headland { transform: translateX(-232px); }
@@ -27,41 +88,40 @@
             .headland { transform: translateX(-315px); }
             .ferry { transform: translateX(235px); }
         }
-        h1 {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin: 0 0 38px;
-            font-size: 36px;
-            letter-spacing: -.05em;
-            line-height: 1.15;
+        h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.045em; line-height: 1.15; }
+        h1, .intro { text-align: center; }
+        .intro { margin: 12px 0 30px; color: #536782; }
+        .generator {
+            padding: clamp(18px, 3vw, 30px);
+            border: 1px solid #dfe7f3;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 10px 32px #1b487009, 0 2px 5px #1b487006;
         }
-        label, button { font-size: 14px; line-height: 1.5; }
+        label, button { font-size: 14px; }
         label { font-weight: 600; display: block; margin-bottom: 9px; }
-        button { font-family: inherit; font-weight: 500; cursor: pointer; border: 0; }
-        button:focus-visible { outline: 2px solid #185adc; outline-offset: 3px; }
-        #example { float: right; background: none; color: #62676f; padding: 0; }
-        #example:hover { color: #191b1e; text-decoration: underline; }
+        #example { float: right; background: none; color: #1556cf; font-weight: 500; padding: 0; }
+        #example:hover { text-decoration: underline; }
         input {
             width: 100%;
             height: 50px;
             padding: 0 15px;
-            border: 1px solid #cdd0d5;
+            border: 1px solid #c6d2e3;
             border-radius: 8px;
             color: inherit;
             font: inherit;
             box-shadow: 0 1px 2px #00000008;
         }
-        input::placeholder { color: #858991; }
+        input::placeholder { color: #697a92; }
         input:focus { outline: none; border-color: #235edc; box-shadow: 0 0 0 3px #e6efff; }
         #error { margin: 0; font-size: 14px; color: #bd3024; }
         #error:not(:empty) { margin-top: 8px; }
-        label[for="result"] { margin-top: 28px; }
+        label[for="result"] { margin-top: 22px; }
         .result {
             display: flex;
             align-items: center;
             gap: 16px;
-            background: #eff3f9;
+            background: #f0f5fc;
             padding: 8px 8px 8px 16px;
             border-radius: 8px;
         }
@@ -81,6 +141,7 @@
             justify-content: center;
             gap: 7px;
             min-width: 98px;
+            font-weight: 600;
             height: 36px;
             border-radius: 6px;
             color: white;
@@ -91,43 +152,107 @@
         #copy .check, #copy.copied .sheets { display: none; }
         #copy.copied .check { display: block; }
         @media (max-width: 520px) {
-            main { padding-top: clamp(32px, 36svh - 160px, 18svh); }
+            header { padding-block: 12px; }
+            .brand { gap: 5px; font-size: 22px; }
+            .brand svg { width: 28px; }
+            nav { gap: 12px; }
+            nav button { padding: 0 10px; gap: 6px; }
+            .github { justify-content: center; width: 40px; }
+            .github span { display: none; }
+            #downloads { inset-block-start: 60px; padding: 16px; }
+            main { padding: 24px 14px; }
+            .intro { margin: 10px auto 22px; font-size: 15px; text-wrap: balance; }
             .result { flex-direction: column; align-items: stretch; padding: 14px; }
             output { flex: auto; }
             #copy { height: 42px; }
-            h1 { margin-bottom: 30px; }
         }
     </style>
 </head>
 <body>
-    <main>
-        <h1>
-            <svg width="44" height="40" viewBox="0 0 40 36" fill="#185adc" aria-hidden="true">
+    <header>
+        <div class="brand">
+            <svg width="32" height="30" viewBox="0 0 40 36" fill="#185adc" aria-hidden="true">
                 <path d="M12 2h7v4h8l5 9H5l2-9h5Z"/>
                 <path d="M10 9h4v3H9zm7 0h4v3h-4zm7 0h2l2 3h-4Z" fill="white"/>
                 <path d="M1 18h23l4-2h12l-8 9H5Zm-1 10h29l-3 3H0Z"/>
             </svg>
             Ferry
-        </h1>
-        <button id="example">Use example</button>
-        <label for="url">Destination URL</label>
-        <input id="url" type="url" placeholder="https://example.com/" autocomplete="off"
-               spellcheck="false" aria-describedby="error">
-        <p id="error" role="alert"></p>
-        <label for="result">Proxy URL</label>
-        <div class="result">
-            <output id="result" for="url"><span id="prefix"></span><span id="destination"></span></output>
-            <button id="copy" disabled>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.8" aria-hidden="true">
-                    <g class="sheets">
-                        <rect x="8" y="8" width="13" height="13" rx="3"/>
-                        <path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/>
-                    </g>
-                    <path class="check" d="m4 12 5 5L20 6" stroke-width="2.5"/>
+        </div>
+        <nav aria-label="Project">
+            <button popovertarget="downloads">
+                <svg width="16" height="16" aria-hidden="true">
+                    <symbol id="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+                    </symbol>
+                    <use href="#download-icon"/>
                 </svg>
-                <span aria-live="polite">Copy</span>
+                Downloads
+                <svg class="chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
             </button>
+            <div id="downloads" popover>
+                <h2>Browser extensions <a href="https://github.com/wuliang142857/ferry#install-the-extension" target="_blank" rel="noreferrer">Install guide ↗</a></h2>
+                <div class="browsers">
+                    <a href="{{assets}}/ferry-downloads-v{{version}}-chrome.zip">
+                        Chrome <svg width="16" height="16" aria-hidden="true"><use href="#download-icon"/></svg>
+                    </a>
+                    <a href="{{assets}}/ferry-downloads-v{{version}}-firefox.zip">
+                        Firefox <svg width="16" height="16" aria-hidden="true"><use href="#download-icon"/></svg>
+                    </a>
+                </div>
+                <h2>Go client <a href="https://github.com/wuliang142857/ferry#run-the-local-proxy" target="_blank" rel="noreferrer">Setup guide ↗</a></h2>
+                <div class="platform">
+                    macOS
+                    <a href="{{assets}}/ferry-v{{version}}-darwin-arm64.zip" aria-label="macOS Apple silicon">Apple silicon</a>
+                    <a href="{{assets}}/ferry-v{{version}}-darwin-amd64.zip" aria-label="macOS Intel">Intel</a>
+                </div>
+                <div class="platform">
+                    Windows
+                    <a href="{{assets}}/ferry-v{{version}}-windows-arm64.zip" aria-label="Windows ARM64">ARM64</a>
+                    <a href="{{assets}}/ferry-v{{version}}-windows-amd64.zip" aria-label="Windows x64">x64</a>
+                </div>
+                <div class="platform">
+                    Linux
+                    <a href="{{assets}}/ferry-v{{version}}-linux-arm64.zip" aria-label="Linux ARM64">ARM64</a>
+                    <a href="{{assets}}/ferry-v{{version}}-linux-amd64.zip" aria-label="Linux x64">x64</a>
+                </div>
+                <div class="release">
+                    <a href="https://github.com/wuliang142857/ferry/releases/tag/release/v{{version}}" target="_blank" rel="noreferrer">Ferry v{{version}} ↗</a>
+                    <a href="{{assets}}/SHA256SUMS">SHA-256 checksums</a>
+                </div>
+            </div>
+            <a class="github" href="https://github.com/wuliang142857/ferry" aria-label="Ferry on GitHub" target="_blank" rel="noreferrer">
+                <svg aria-hidden="true" fill="currentColor" width="20" height="20" viewBox="0 0 16 16"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>
+                <span>GitHub</span>
+            </a>
+        </nav>
+    </header>
+    <main>
+        <h1>Create a proxy link</h1>
+        <p class="intro">Ferry fetches the file when someone opens your link.</p>
+        <div class="generator">
+            <button id="example">Use example</button>
+            <label for="url">Destination URL</label>
+            <input id="url" type="url" placeholder="https://example.com/" autocomplete="off"
+                   spellcheck="false" aria-describedby="error">
+            <p id="error" role="alert"></p>
+            <label for="result">Proxy URL</label>
+            <div class="result">
+                <output id="result" for="url"><span id="prefix"></span><span id="destination"></span></output>
+                <button id="copy" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" aria-hidden="true">
+                        <g class="sheets">
+                            <rect x="8" y="8" width="13" height="13" rx="3"/>
+                            <path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/>
+                        </g>
+                        <path class="check" d="m4 12 5 5L20 6" stroke-width="2.5"/>
+                    </svg>
+                    <span aria-live="polite">Copy</span>
+                </button>
+            </div>
         </div>
     </main>
     <div class="coast" aria-hidden="true">

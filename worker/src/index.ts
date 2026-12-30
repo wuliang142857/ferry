@@ -6,9 +6,13 @@
  *
  */
 import type { Bindings } from "./access";
-import homepage from "./index.html";
+import { version } from "../../package.json";
+import template from "./index.html";
 import { forward } from "./proxy";
 import { tunnel } from "./tunnel";
+
+const assets = `https://github.com/wuliang142857/ferry/releases/download/release/v${version}`;
+const homepage = template.replaceAll("{{assets}}", assets).replaceAll("{{version}}", version);
 
 async function handle(request: Request, env: Bindings) {
     const url = new URL(request.url);
