@@ -1,41 +1,7 @@
 const get = id => document.getElementById(id);
-const version = 1;
 const maxBytes = 10 * 1024 * 1024;
 let current;
 let pending;
-
-function hasFields(value, fields) {
-    return value !== null && typeof value === "object" && !Array.isArray(value) &&
-        Object.keys(value).length === fields.length && fields.every(key => Object.hasOwn(value, key));
-}
-
-function validList(values, parse) {
-    return Array.isArray(values) && values.every(value => typeof value === "string" && parse(value) === value) &&
-        new Set(values).size === values.length;
-}
-
-function validate(data) {
-    if (!hasFields(data, ["version", "ferryOrigin", "rules"])) {
-        throw new Error("Choose a Ferry settings file with the original fields.");
-    }
-    if (data.version !== version) throw new Error(`Unsupported backup version. Choose a version ${version} file.`);
-    if (typeof data.ferryOrigin !== "string" || parseOrigin(data.ferryOrigin) !== data.ferryOrigin) {
-        throw new Error("The backup must contain a valid HTTPS Ferry address.");
-    }
-    const rules = data.rules;
-    if (!hasFields(rules, ["enabled", "scope", "include", "exclude", "suffixes"]) ||
-        typeof rules.enabled !== "boolean" || !["include", "exclude"].includes(rules.scope)) {
-        throw new Error("The backup has missing or invalid rule settings.");
-    }
-    // Never let an invalid pattern silently turn into a broader domain rule.
-    for (const key of ["include", "exclude"]) {
-        if (!validList(rules[key], text => destinationRule(text)?.value)) {
-            throw new Error("The " + key + " list contains an invalid or duplicate rule.");
-        }
-    }
-    if (!validList(rules.suffixes, parseSuffix)) throw new Error("Check the backup for invalid or duplicate file types.");
-    return data;
-}
 
 async function readSettings() {
     const data = await storage.local.get({ rules: defaults, ferryOrigin: null });
@@ -140,11 +106,16 @@ get("apply").onclick = async () => {
     const { ferryOrigin, rules } = pending;
     get("apply").disabled = get("cancel").disabled = get("import").disabled = true;
     try {
-        await storage.local.set({ rules, ferryOrigin: ferryOrigin === defaultOrigin ? null : ferryOrigin });
+        const changed = ferryOrigin !== current.ferryOrigin;
+        const settings = { rules, ferryOrigin: ferryOrigin === defaultOrigin ? null : ferryOrigin };
+        if (changed) settings.confirmedOrigin = null;
+        await storage.local.set(settings);
         current = pending;
         pending = null;
         render();
-        message("Settings imported. Open tabs now use these rules.");
+        message(changed
+            ? "Settings imported. Open Ferry in the toolbar to confirm the new address."
+            : "Settings imported. Your existing address approval is unchanged.");
     } catch {
         message("Could not save this backup. Your settings are unchanged.", true);
     } finally {

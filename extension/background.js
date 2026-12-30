@@ -58,8 +58,12 @@ async function copyLink(text) {
 }
 
 async function handleLink({ menuItemId, linkUrl }) {
-    const { ferryOrigin } = await storage.local.get("ferryOrigin");
-    const links = downloadLinks(linkUrl, ferryOrigin ?? defaultOrigin);
+    const { ferryOrigin, confirmedOrigin } = await storage.local.get(["ferryOrigin", "confirmedOrigin"]);
+    const origin = ferryOrigin ?? defaultOrigin;
+    if (menuItemId !== "direct" && confirmedOrigin !== origin) {
+        return api.tabs.create({ url: api.runtime.getURL("popup.html") });
+    }
+    const links = downloadLinks(linkUrl, origin);
     if (!links) return;
     if (menuItemId === "copy") return copyLink(links.ferry);
     if (menuItemId === "ferry" || menuItemId === "direct") return api.tabs.create({ url: links[menuItemId] });

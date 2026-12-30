@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
     width: 364px;
     margin: 0;
@@ -83,3 +84,10 @@ p { margin: 8px 0 0; }
 #error:empty, #origin-error:empty { display: none; }
 footer { border-top: 1px solid var(--line); padding: 11px 18px 14px; background: #f8fafd; }
 footer a { display: block; width: fit-content; margin-top: 7px; color: var(--blue); font-weight: 500; text-underline-offset: 3px; }
+
+#review-origin { padding: 18px; }
+#review-origin p { font-size: 13px; line-height: 1.55; }
+#review-host { overflow-wrap: anywhere; color: #101f36; }
+#review-origin .row { margin: 16px 0 0; gap: 16px; }
+#confirm-origin { padding: 9px 16px; color: white; background: var(--blue); border-radius: 7px; }
+#error:not(:empty) { padding: 8px 18px; }

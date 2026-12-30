@@ -1,5 +1,6 @@
 const packagedHost = new URL(defaultOrigin).hostname;
 let instance;
+let confirmedOrigin;
 const originals = new WeakMap();
 let rules;
 let destinations;
@@ -14,7 +15,7 @@ function matchesFile(name) {
 }
 
 function proxyAddress(href, download) {
-    if (!rules.enabled || !href || href.trimStart().startsWith("#")) return;
+    if (confirmedOrigin !== instance.origin || !rules.enabled || !href || href.trimStart().startsWith("#")) return;
     if (location.hostname === instance.hostname) return;
     let url;
     try {
@@ -91,11 +92,13 @@ const observer = new MutationObserver(records => {
     }
 });
 
-storage.local.get({ rules: defaults, ferryOrigin: null }).then(initial => {
+storage.local.get({ rules: defaults, ferryOrigin: null, confirmedOrigin: null }).then(initial => {
     instance = new URL(initial.ferryOrigin ?? defaultOrigin);
+    confirmedOrigin = initial.confirmedOrigin;
     refresh(initial.rules);
     storage.onChanged.addListener((changes, area) => {
-        if (area !== "local" || (!changes.rules && !changes.ferryOrigin)) return;
+        if (area !== "local" || (!changes.rules && !changes.ferryOrigin && !changes.confirmedOrigin)) return;
+        if (changes.confirmedOrigin) confirmedOrigin = changes.confirmedOrigin.newValue;
         if (changes.ferryOrigin) instance = new URL(changes.ferryOrigin.newValue ?? defaultOrigin);
         refresh(changes.rules ? changes.rules.newValue ?? defaults : rules);
     });

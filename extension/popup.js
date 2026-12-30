@@ -1,7 +1,7 @@
 const get = id => document.getElementById(id);
 let rules;
 
-function setupOrigin(origin) {
+function setupOrigin(origin, confirmedOrigin) {
     const change = get("change-origin");
     const editor = get("origin-editor");
     const input = get("origin");
@@ -9,6 +9,15 @@ function setupOrigin(origin) {
     const reset = get("reset-origin");
 
     function showEditor(open) {
+        const approved = confirmedOrigin === origin;
+        get("review-origin").hidden = approved || open;
+        get("toggle").hidden = get("disclosure").hidden = document.querySelector("main").hidden = !approved;
+        get("review-host").textContent = new URL(origin).host;
+        get("review-mode").textContent = !rules.enabled
+            ? "Automatic rewriting is off. You can still use the link menu."
+            : rules.scope === "exclude" && !rules.exclude.length
+                ? "Matching file types on all sites will use this address."
+                : "Matching downloads will use your saved site and file type rules.";
         get("active-origin").textContent = origin;
         get("recipient").textContent = new URL(origin).host;
         change.textContent = open ? "Cancel" : "Change";
@@ -23,7 +32,10 @@ function setupOrigin(origin) {
 
     async function apply(next) {
         try {
-            await storage.local.set({ ferryOrigin: next === defaultOrigin ? null : next });
+            if (next !== origin) {
+                await storage.local.set({ ferryOrigin: next === defaultOrigin ? null : next, confirmedOrigin: null });
+                confirmedOrigin = null;
+            }
         } catch {
             error.textContent = "Could not save this address. Try again.";
             return;
@@ -33,6 +45,18 @@ function setupOrigin(origin) {
         change.focus();
     }
 
+    get("later").onclick = () => window.close();
+    get("confirm-origin").onclick = async () => {
+        const selected = origin;
+        try {
+            await storage.local.set({ confirmedOrigin: selected });
+            confirmedOrigin = selected;
+            showEditor(false);
+            get("enabled").focus();
+        } catch {
+            get("error").textContent = "Could not confirm this address. Try again.";
+        }
+    };
     change.disabled = false;
     change.onclick = () => showEditor(editor.hidden);
     reset.textContent = "Restore default (" + new URL(defaultOrigin).host + ")";
@@ -138,9 +162,9 @@ function addEntry(id, getList, parse, message) {
     input.addEventListener("input", () => input.setCustomValidity(""));
 }
 
-storage.local.get({ rules: defaults, ferryOrigin: null }).then(data => {
+storage.local.get({ rules: defaults, ferryOrigin: null, confirmedOrigin: null }).then(data => {
     rules = normalizeRules(data.rules);
-    setupOrigin(data.ferryOrigin ?? defaultOrigin);
+    setupOrigin(data.ferryOrigin ?? defaultOrigin, data.confirmedOrigin);
     addCheckboxes("common", commonTypes);
     addCheckboxes("other", otherTypes);
     render();

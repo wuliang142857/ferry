@@ -4,8 +4,8 @@ FERRY_ORIGIN ?= https://ferry.vibelab.tools
 FERRY_PORT ?= 18080
 export FERRY_ENV FERRY_ORIGIN FERRY_PORT
 
-.PHONY: help install dev local proxy types typecheck test test-worker test-client \
-        build worker client extensions clients check deploy secret download-secret remove-download-secret clean
+.PHONY: help install dev local proxy types typecheck test test-worker test-client test-extension \
+        build worker client extensions clients packages check deploy secret download-secret remove-download-secret clean
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  make %-22s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -32,7 +32,7 @@ types: node_modules/.package-lock.json ## Generate Worker types
 typecheck: node_modules/.package-lock.json ## Generate and check Worker types
 	npm run typecheck
 
-test: test-worker test-client ## Run all integration tests
+test: test-worker test-client test-extension ## Run all tests
 
 test-worker: node_modules/.package-lock.json ## Test the homepage, URL forwarding and access controls
 	npm test
@@ -40,6 +40,9 @@ test-worker: node_modules/.package-lock.json ## Test the homepage, URL forwardin
 test-client: node_modules/.package-lock.json ## Test HTTP, HTTPS, SOCKS5 and download resumption through a local Worker
 	cd client && go vet ./...
 	node client/local.mjs test
+
+test-extension: ## Test extension consent, link routing and backup validation
+	node --test extension/test/*.test.mjs
 
 build: worker client extensions ## Build all components for this machine
 
@@ -62,6 +65,9 @@ clients: ## Cross-compile macOS, Linux and Windows for amd64 and arm64
 		done; \
 	done
 
+packages: clients extensions ## Build and verify eight release ZIPs and SHA256SUMS
+	sh scripts/package.sh
+
 check: test build ## Test and build everything locally
 
 deploy: typecheck ## Install dependencies, check and deploy to your Cloudflare account
@@ -77,5 +83,5 @@ remove-download-secret: node_modules/.package-lock.json ## Restore anonymous dow
 	./node_modules/.bin/wrangler secret delete FERRY_DOWNLOAD_TOKEN --env "$$FERRY_ENV"
 
 clean: ## Remove generated bundles, executables and Worker types
-	rm -rf build/worker build/client build/extensions
+	rm -rf build/worker build/client build/extensions build/release
 	rm -f worker/worker-configuration.d.ts

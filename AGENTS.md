@@ -73,6 +73,8 @@ root `Makefile` as phony targets with a `##` help description and update
   `FERRY_ORIGIN` selects the client endpoint and the packaged extension default.
   Both default to the maintainers' instance. Keep the saved popup override
   independent of download rules and restore the packaged default on reset.
+  Require confirmation of the exact HTTPS origin before rewriting or
+  generating links. Never treat a settings backup as consent.
 - Use `make types` to regenerate Worker declarations or `make typecheck` to
   regenerate and check them. Never edit or commit `worker/worker-configuration.d.ts`
   or generated files under `build/`. Use `make clean` to remove them.
@@ -91,6 +93,17 @@ root `Makefile` as phony targets with a `##` help description and update
   Worker on `ferry.vibelab.tools`. Verify the Cloudflare account first.
   `FERRY_ORIGIN` does not select a deployment environment.
 
+## Distribution
+
+- `make packages` builds and verifies the six clients and two extension
+  archives without publishing. Run it from a clean Git checkout. Keep the
+  client and extension versions separate. Include source revision, notices
+  and checksums with the packages.
+- GitHub Actions checks pull requests and rehearses packaging on main.
+  A matching `release/vX.Y.Z` tag can publish a GitHub Release. Keep tag
+  creation, Worker deployment, store submission and making the repository
+  public separate decisions.
+
 ## Verification
 
 | Change | Check |
@@ -99,7 +112,7 @@ root `Makefile` as phony targets with a `##` help description and update
 | Download resumption | `make test-worker` checks preflights and redirect headers. `make test-client` verifies byte counts and SHA-256 through both URL formats and the mixed port. |
 | Access controls | `make check`. Keep the compatibility date in `worker/test/wrangler.toml` aligned with `wrangler.toml`. Tests use isolated bindings. |
 | Go client or tunnel protocol | `make test-client` to exercise HTTP, HTTPS, SOCKS5 and interrupted downloads through a local Worker. Plain `go test` skips these integration tests without the launcher. |
-| Browser extensions | `make extensions` packages both browsers. Verify changed browser behavior separately. |
+| Browser extensions | `make test-extension` covers routing and consent. `make extensions` packages both browsers. Verify changed browser behavior separately. |
 | Client portability | `make clients` cross-compiles macOS, Linux and Windows for amd64 and arm64. |
 | Shared routing, build workflow or pre-deployment checks | `make check` runs `make test` and `make build` locally. |
 

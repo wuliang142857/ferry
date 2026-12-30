@@ -11,7 +11,7 @@
     <header>
         <img src="icons/48.png" width="30" height="30" alt="">
         <h1>Ferry</h1>
-        <label class="switch"><span id="state"></span>
+        <label class="switch" id="toggle" hidden><span id="state"></span>
             <input id="enabled" type="checkbox" role="switch" aria-label="Rewrite download links">
         </label>
     </header>
@@ -30,7 +30,18 @@
             <button id="reset-origin">Restore default</button>
         </div>
     </section>
-    <main>
+    <section id="review-origin" hidden aria-labelledby="review-title">
+        <h2 id="review-title">Choose where downloads go</h2>
+        <p>Opening a Ferry link sends the full download URL, including query parameters and signed tokens,
+            to <strong id="review-host"></strong>. Only use a server you trust.</p>
+        <p id="review-mode"></p>
+        <div class="row">
+            <button id="confirm-origin">Confirm address</button>
+            <button id="later">Not now</button>
+        </div>
+    </section>
+    <p id="error" role="alert"></p>
+    <main hidden>
         <h2 id="scope-label">Proxy downloads from</h2>
         <div id="scope" role="radiogroup" aria-labelledby="scope-label" aria-describedby="domain-hint">
             <label><input type="radio" name="scope" value="include">Only listed</label>
@@ -60,10 +71,9 @@
             <div class="types" id="other"></div>
         </details>
         <p id="empty" hidden>Select at least one type to rewrite links.</p>
-        <p id="error" role="alert"></p>
     </main>
     <footer>
-        Opening a matched link sends its URL, including query parameters, to <strong id="recipient"></strong>.
+        <span id="disclosure" hidden>Opening a matched link sends its URL, including query parameters, to <strong id="recipient"></strong>.</span>
         <a href="backup.html" target="_blank" rel="noopener">Import &amp; export settings</a>
     </footer>
 </body>

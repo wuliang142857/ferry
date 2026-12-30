@@ -16,7 +16,7 @@ function customize(file) {
 const manifest = JSON.parse(customize("manifest.json"));
 const shared = [
     "icons", "settings.js", "content.js", "background.js",
-    "popup.html", "popup.css", "popup.js", "backup.html", "backup.css", "backup.js",
+    "popup.html", "popup.css", "popup.js", "backup.html", "backup.css", "backup-format.js", "backup.js",
 ];
 
 for (const browser of ["chrome", "firefox"]) {

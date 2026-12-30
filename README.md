@@ -10,6 +10,7 @@ can open it without installing Ferry.
 | What you want to do | Where to start |
 | --- | --- |
 | Run your own instance | [Deploy to Cloudflare](#deploy-to-cloudflare) |
+| Download a client or browser package | [Get prebuilt packages](#get-prebuilt-packages) |
 | Update an existing installation | [Upgrade Ferry](#upgrade-ferry) |
 | Restrict who can download or which hosts Ferry can reach | [Control access](#control-access) |
 | Share a download link | [Create a link](#create-a-link) |
@@ -19,6 +20,10 @@ can open it without installing Ferry.
 | Try Ferry without a Cloudflare account | [Run locally](#run-locally) |
 
 ## Deploy to Cloudflare
+
+<!-- Enable after public source verification on the default branch.
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/wuliang142857/ferry)
+-->
 
 You need a Cloudflare account, Make and Node.js 22.19 or later with npm.
 From the root of a fresh checkout, run one command.
@@ -78,6 +83,34 @@ custom_domain = true
 Run `make deploy` again. Cloudflare provisions [DNS and TLS for the custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
 Update `FERRY_ORIGIN` for the client and change the address in the extension
 popup. The homepage generates links using the address you opened.
+
+## Get prebuilt packages
+
+Tagged builds appear on [GitHub Releases](https://github.com/wuliang142857/ferry/releases)
+when published. Until then, use the source instructions or download a
+successful `main` build from [Actions](https://github.com/wuliang142857/ferry/actions/workflows/check.yml)
+if you have access. Extract the outer Actions archive first. It contains
+the same files as a release rehearsal.
+
+Download `SHA256SUMS`, `SOURCE.txt` and the ZIPs you need from one build.
+Check the Git revision in `SOURCE.txt` against the release or workflow run.
+For a full set, run the following command in the download directory.
+
+```sh
+shasum -a 256 -c SHA256SUMS
+```
+
+For one ZIP, run `shasum -a 256 filename.zip` and compare the entire digest
+with its line in `SHA256SUMS`. On Windows use
+`Get-FileHash .\filename.zip -Algorithm SHA256` in PowerShell.
+
+- Choose `darwin` for macOS, `linux` for Linux or `windows` for Windows.
+  Choose `arm64` for Apple silicon or ARM64, and `amd64` for x86-64.
+  Extract the executable, rename it to `ferry` or `ferry.exe` and follow
+  [Start the client](#start-the-client).
+- Browser ZIPs start with `ferry-downloads-` and carry the extension
+  version. Follow [Install the extension](#install-the-extension) using
+  the matching Chrome or Firefox archive.
 
 ## Upgrade Ferry
 
@@ -341,16 +374,24 @@ installed. Both packages appear in `build/extensions/`.
   Temporary Add-on** and select `ferry-firefox.zip`.
   Reload the temporary add-on after restarting Firefox.
 
-Open Ferry in the toolbar. Check the address before opening a download.
+### Confirm the receiving server
+
+Open Ferry in the toolbar. On first use, including upgrades from versions
+before 0.7.0, links stay unchanged until you click **Confirm address**.
+Choose **Not now** to keep browsing directly. Using **Download with Ferry**
+or **Copy Ferry link** before confirmation opens setup locally. Repeat the
+action after confirming. **Download directly** always remains available.
+
 To use your own Worker, click **Change**, enter an HTTPS origin such as
 `https://ferry.example.com` and click **Save**. Omit credentials, paths,
-queries and fragments. The footer shows which server receives the full
-download URL. Use **Change** → **Restore default** to return to the address
-built into the package.
+queries and fragments. Use **Change** → **Restore default** to return to the
+packaged address. Confirm each new address before using it. Opening a Ferry
+link sends its full destination URL, including any signed query parameters,
+to that server.
 
-Reload existing tabs once after installation. Subsequent address changes
-update links immediately and preserve your rules and file types. Under
-**Proxy downloads from**, choose a mode.
+Refresh existing tabs after installation or upgrade. Confirming a new
+address updates links in open tabs and preserves your rules and file types.
+Under **Proxy downloads from**, choose a mode.
 
 | Mode | Which downloads use Ferry? | Empty list |
 | --- | --- | --- |
@@ -416,7 +457,8 @@ requests `offscreen` for versions that need a temporary document to copy text.
    individual entries. Check the Ferry address before sending links there.
 4. Click **Replace settings** to apply the backup to open tabs, or **Cancel**
    to keep your current settings. Import replaces both lists, including
-   empty ones. Invalid files and unsupported versions leave settings intact.
+   empty ones. If the address changes, confirm it in the popup before use.
+   Invalid files and unsupported versions leave settings intact.
 
 Version 1 saves the active HTTPS address, automatic rewriting switch, mode,
 both rule lists and file types, including custom extensions. The address
@@ -428,7 +470,8 @@ include sensitive query parameters.
 ## Run locally
 
 For the full development setup, install Make, Node.js with npm, Go 1.26 or
-later and `zip`. Run `make install`, then choose a command.
+later and `zip`. Use `make install` to prefetch dependencies or run
+`make check` directly from a clean checkout.
 
 | Command | What it does |
 | --- | --- |
@@ -436,7 +479,9 @@ later and `zip`. Run `make install`, then choose a command.
 | `make local` | Starts the local Worker and Go proxy with a temporary token. Traffic exits from your machine. |
 | `make proxy` | Starts the Go client against the deployed Worker selected by `FERRY_ORIGIN`. |
 | `make test-client` | Checks both link formats and the mixed proxy against local origins. It verifies full and resumed downloads by size and SHA-256 across redirects, including changed tags, ignored ranges and out-of-bounds requests. |
+| `make test-extension` | Tests address confirmation, link routing, manual actions and backup validation. |
 | `make check` | Runs integration tests and builds the Worker, native client and both extensions without deploying. |
+| `make packages` | Builds and tests eight ZIPs, records the source revision and verifies SHA-256 checksums in `build/release/`. Requires a clean Git checkout, `zip`, `unzip` and `shasum`. |
 | `make clients` | Builds standalone binaries for macOS, Linux and Windows on amd64 and arm64 in `build/client/`. |
 
 With `make local` running, try
@@ -455,7 +500,7 @@ commands and see [AGENTS.md](AGENTS.md) for the architecture and focused checks.
 | Ferry reports invalid configuration (503) | Fix blank or malformed host entries and redeploy. Remove the setting entirely to allow all hosts. Replace a blank download token with `make download-secret`. |
 | The client reports Worker status 401 or 404 | Check the token for 401. For 404, check the Worker hostname and whether the operator enabled the tunnel. |
 | HTTP returns 502 or SOCKS5 reports an unreachable host | Check the client log. [Cloudflare TCP restrictions](https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/) can block private addresses and Cloudflare IP ranges even when a download link works. Ferry never retries the destination directly. |
-| Extension links use the wrong hostname | Open the popup, click **Change** and save the correct HTTPS origin. Refresh tabs opened before the extension was installed or updated. |
+| Extension links use the wrong hostname | Open the popup, click **Change** and save and confirm the correct HTTPS origin. Refresh tabs opened before the extension was installed or updated. |
 
 ## License
 
