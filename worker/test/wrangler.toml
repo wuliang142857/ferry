@@ -1,0 +1,4 @@
+# Keep integration tests independent of deployment settings and local secrets.
+name = "ferry-test"
+main = "../src/index.ts"
+compatibility_date = "2026-12-17"

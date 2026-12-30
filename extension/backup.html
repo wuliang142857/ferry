@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Import &amp; export settings · Ferry Downloads</title>
+    <link rel="icon" href="icons/48.png">
+    <link rel="stylesheet" href="backup.css">
+    <script defer src="settings.js"></script>
+    <script defer src="backup.js"></script>
+</head>
+<body>
+    <main>
+        <header><img src="icons/48.png" width="32" height="32" alt="">Ferry Downloads</header>
+        <h1>Import &amp; export settings</h1>
+        <p>Back up your settings or move them between Chrome and Firefox using a JSON file.</p>
+        <div class="actions">
+            <button id="export" class="primary" disabled>Export settings</button>
+            <button id="import" disabled>Import settings</button>
+            <input id="file" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p role="alert" id="error"></p>
+        <p role="status" id="status"></p>
+        <table aria-label="Ferry settings" hidden>
+            <thead>
+                <tr><th scope="col">Setting</th><th scope="col">Current</th><th scope="col" id="incoming" hidden>From file</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <section id="review" hidden>
+            <h2>Replace current settings?</h2>
+            <p>This replaces all settings above, including both rule lists.
+                Check that you trust <strong id="recipient"></strong> to receive your download URLs.</p>
+            <div class="actions">
+                <button id="apply" class="primary">Replace settings</button>
+                <button id="cancel">Cancel</button>
+            </div>
+        </section>
+        <footer>Files stay on your device. Keep backups private if your rules contain sensitive URLs.</footer>
+    </main>
+</body>
+</html>

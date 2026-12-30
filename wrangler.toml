@@ -1,0 +1,15 @@
+name = "ferry-worker"
+main = "worker/src/index.ts"
+workers_dev = true
+preview_urls = false
+compatibility_date = "2026-12-17"
+
+# Only the maintainers' instance uses this custom domain.
+[env.maintainer]
+name = "ferry"
+workers_dev = false
+preview_urls = false
+
+[[env.maintainer.routes]]
+pattern = "ferry.vibelab.tools"
+custom_domain = true

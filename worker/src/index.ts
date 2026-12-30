@@ -1,0 +1,30 @@
+/**
+ *
+ * User: wuliang142857
+ * Date: 2021/09/30
+ * Time: 15:10
+ *
+ */
+import type { Bindings } from "./access";
+import homepage from "./index.html";
+import { forward } from "./proxy";
+import { tunnel } from "./tunnel";
+
+async function handle(request: Request, env: Bindings) {
+    const url = new URL(request.url);
+    if (url.pathname === "/tunnel") return tunnel(request, env);
+    if (url.pathname === "/" && !url.search && (request.method === "GET" || request.method === "HEAD")) {
+        return new Response(request.method === "HEAD" ? null : homepage, {
+            headers: { "Content-Type": "text/html; charset=utf-8" },
+        });
+    }
+    return forward(request, env);
+}
+
+export default {
+    async fetch(request, env) {
+        const response = await handle(request, env);
+        console.info(`${request.method} ${response.status}`);
+        return response;
+    },
+} satisfies ExportedHandler<Bindings>;

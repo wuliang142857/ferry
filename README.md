@@ -1,0 +1,462 @@
+# Ferry — A lightweight, self-hosted download proxy powered by Cloudflare Workers.
+
+> One deployment. Web, browser, and CLI.
+
+Create a download link in the web app, rewrite matching links with the
+browser extension, or point command-line tools at the local proxy.
+All three use the same Worker. By default, anyone with a download link
+can open it without installing Ferry.
+
+| What you want to do | Where to start |
+| --- | --- |
+| Run your own instance | [Deploy to Cloudflare](#deploy-to-cloudflare) |
+| Update an existing installation | [Upgrade Ferry](#upgrade-ferry) |
+| Restrict who can download or which hosts Ferry can reach | [Control access](#control-access) |
+| Share a download link | [Create a link](#create-a-link) |
+| Continue a partial download | [Resume a download](#resume-a-download) |
+| Use curl, Git or other tools with proxy settings | [Run the local proxy](#run-the-local-proxy) |
+| Rewrite download links in Chrome or Firefox | [Install the extension](#install-the-extension) |
+| Try Ferry without a Cloudflare account | [Run locally](#run-locally) |
+
+## Deploy to Cloudflare
+
+You need a Cloudflare account, Make and Node.js 22.19 or later with npm.
+From the root of a fresh checkout, run one command.
+
+```sh
+make deploy
+```
+
+Make installs the locked npm dependencies, checks the Worker and runs
+Wrangler. Follow the [Cloudflare sign-in prompts](https://developers.cloudflare.com/workers/wrangler/commands/general/#login)
+if needed. Select your account and set up a [workers.dev subdomain](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)
+if you don't have one. You don't need Go, a custom domain or a tunnel token
+to serve download links.
+
+The default Worker name is **`ferry-worker`**. Subsequent deployments update
+that Worker in the selected account. If the name is already in use for another
+service, change the top-level `name` in [wrangler.toml](wrangler.toml) first.
+Use `make worker` to check and bundle the Worker without publishing it.
+
+**Downloads are public by default.** To limit destinations from the first
+deployment, [set the host allowlist](#control-access) before running
+`make deploy`. The tunnel stays disabled until you set its own token.
+
+### Verify your instance
+
+Copy the HTTPS origin printed by Wrangler. Replace the example below with
+your own address, without a trailing slash. Keep this variable set in the
+terminal where you run the client or build the extension.
+
+```sh
+export FERRY_ORIGIN=https://ferry-worker.your-subdomain.workers.dev
+curl --noproxy '*' -I "$FERRY_ORIGIN/"
+curl --noproxy '*' -fS "$FERRY_ORIGIN/https://example.com/"
+```
+
+Expect a 200 response for the homepage and the Example Domain page for the
+second request. Open the homepage and click **Use example**. The resulting
+link should start with your own hostname.
+
+`FERRY_ORIGIN` selects the instance for `make proxy` and the packaged default
+for `make extensions`. Both default to the [maintainers' instance](https://ferry.vibelab.tools/).
+You can change the [installed extension's address](#install-the-extension)
+in its popup. These settings do not select a Worker for deployment or secret changes.
+
+### Use a custom domain (optional)
+
+Choose an unused hostname in a Cloudflare zone you control. To serve Ferry
+only on that hostname, change the **top-level** `workers_dev` setting to
+`false` and insert this block before `[env.maintainer]` in `wrangler.toml`.
+
+```toml
+[[routes]]
+pattern = "ferry.example.com"
+custom_domain = true
+```
+
+Run `make deploy` again. Cloudflare provisions [DNS and TLS for the custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
+Update `FERRY_ORIGIN` for the client and change the address in the extension
+popup. The homepage generates links using the address you opened.
+
+## Upgrade Ferry
+
+**`make deploy` updates the Worker and its homepage.** The Go client and
+browser extension run on your devices and update separately. If you only
+use links from someone else's instance, the operator handles the upgrade.
+
+Run the following steps from the updated checkout for the components you use.
+
+- **Worker.** Keep your settings in [`wrangler.toml`](wrangler.toml). Confirm
+  the account, Worker name, routes and host allowlist before running
+  `make deploy`. Reuse the existing tokens. [Verify the instance](#verify-your-instance)
+  and run the range check below.
+- **Go client.** Stop the old process and [start the client](#start-the-client)
+  with the same origin, token and port. `make proxy` rebuilds it. For a
+  standalone install, run `make client`, replace the executable with
+  `build/client/ferry` and restart it. The startup line should list
+  [HTTP and SOCKS5](#send-traffic-through-the-proxy) on the same port.
+- **Browser extension.** [Export settings](#back-up-or-move-your-settings)
+  if your version supports it. Set `FERRY_ORIGIN` and run `make extensions`.
+  In Chrome, replace the contents of the unpacked folder and click **Reload**
+  at `chrome://extensions`. In Firefox, [load the new ZIP](#install-the-extension).
+  Refresh open tabs and check the address in the popup.
+
+The `release/v0.5.0` tag includes Ferry Downloads **0.6.0** for both
+browsers. The extension has its own version number. Look for **Import &
+export settings** in the popup and **Ferry Downloads** in the link menu.
+
+### Check browser support for range requests
+
+Use your Worker address and a destination allowed by your host policy.
+The Worker answers this preflight without fetching the file.
+
+```sh
+curl -sS -i -X OPTIONS "$FERRY_ORIGIN/https://example.com/" \
+  -H 'Origin: https://app.example' \
+  -H 'Access-Control-Request-Method: GET' \
+  -H 'Access-Control-Request-Headers: range, if-range'
+```
+
+Expect `204` with both `range` and `if-range` in
+`Access-Control-Allow-Headers`. This confirms that a browser can send the
+headers. The [download response](#resume-a-download) tells you whether
+the origin honored the range.
+
+## Control access
+
+Upgrading without new settings keeps existing links and clients working.
+The homepage stays public. Choose either control below or combine them.
+
+### Limit destinations
+
+Add a comma-separated list to [wrangler.toml](wrangler.toml) before the
+first environment or route table, then run `make deploy`.
+
+```toml
+[vars]
+FERRY_ALLOWED_HOSTS = "example.com, *.example.com, assets.example.net"
+```
+
+An exact name covers only that host. `*.example.com` covers subdomains
+at any depth and excludes the bare domain. Names ignore case. Omit schemes,
+ports and paths. For a named environment, use its own
+[`[env.<name>.vars]` table](https://developers.cloudflare.com/workers/configuration/environment-variables/).
+
+Ferry checks both download URL formats, every redirect and the hostname
+requested when a client opens a tunnel. Include any download CDN hosts.
+An unlisted host returns 403 even with a valid token. The check covers
+hostnames on any port. It does not filter resolved IPs or inspect traffic
+inside a tunnel. Browser extension rules cannot override it.
+
+Ferry follows up to ten redirects with or without a host list. Across
+origins it keeps only `Accept`, `Accept-Language`, `Range`, `If-Range` and
+`User-Agent` from the original request. Cookies, authorization and custom
+headers stay at the original origin.
+Redirects that require replaying a streamed upload return 502.
+
+### Require a download token
+
+**Normal clicks from the homepage and extension will return 401** when you
+enable this option. Use the allowlist alone to keep links shareable.
+
+After deploying the Worker, run `make download-secret` and paste a new random
+token at the prompt. This sets the [Worker secret](https://developers.cloudflare.com/workers/configuration/secrets/)
+`FERRY_DOWNLOAD_TOKEN` immediately. Use a different value from the tunnel's
+`FERRY_TOKEN`. An initial deployment without this secret accepts anonymous
+downloads until the secret takes effect.
+
+In Bash, send the token directly to your Worker with curl.
+
+```bash
+read -rsp 'Ferry download token: ' FERRY_DOWNLOAD_TOKEN
+echo
+printf 'X-Ferry-Download-Token: %s\n' "$FERRY_DOWNLOAD_TOKEN" |
+  curl -fS --header @- "$FERRY_ORIGIN/https://example.com/"
+unset FERRY_DOWNLOAD_TOKEN
+```
+
+Ferry removes `X-Ferry-Download-Token` before forwarding. Keep `Authorization`
+for the destination. Never put the download token in a URL. Browser preflights
+for allowed destinations, methods and headers return 204 locally. The actual
+request still needs the token, including ordinary OPTIONS requests.
+
+Run `make download-secret` again to rotate the token. To restore anonymous
+downloads, run `make remove-download-secret`. Both commands affect the
+selected Worker immediately and leave the host list and tunnel token intact.
+
+## Create a link
+
+Paste an HTTP or HTTPS address into **Destination URL** and click **Copy**.
+The browser builds the link locally. The Worker fetches the destination when
+someone opens it. You can also construct a link directly.
+
+```sh
+curl -fS "$FERRY_ORIGIN/https://example.com/?q=books&page=2"
+```
+
+In this form the entire query belongs to the destination, including `q`.
+For scripts, you can instead pass the full destination as a single encoded
+query parameter. Let curl encode it once.
+
+```sh
+curl -fSG "$FERRY_ORIGIN/" --data-urlencode 'q=https://example.com/?q=books&page=2'
+```
+
+Ferry streams downloads and preserves upstream error statuses. HTML, SVG
+and XML responses download as attachments. Ferry removes upstream cookies
+and site settings from responses and applies a sandbox policy to downloads.
+These restrictions apply to generated links. The homepage and authenticated
+tunnel work independently.
+
+Ferry follows redirects. It rejects URLs with embedded usernames or passwords. Anyone with
+the link can read the destination and its query string. Treat signed download
+links as private.
+
+## Resume a download
+
+Ferry forwards byte ranges. Your download tool saves the partial file and
+requests the remaining bytes. The final origin must support ranges and
+still serve the same file, including after any redirects.
+
+For example, set `URL` to a Ferry link. Save the response headers with the
+first download and keep the same encoding for every request.
+
+```sh
+curl -fS -H 'Accept-Encoding: identity' -D original.headers -o file.part "$URL"
+```
+
+If the transfer stops, record the size of `file.part` in bytes. Find the
+`ETag` in the final response in `original.headers`. Replace `"v1"` below
+with that exact value, including the quotes.
+
+**Restart from scratch** if the original response had no `ETag`, the tag
+starts with `W/`, or a redirect now points to a different file. Some
+servers send a strong tag only on `206` responses. You can use it if that
+response supplied the bytes you saved. A tag from a later request cannot
+identify an earlier partial file.
+
+```sh
+curl -fS -H 'Accept-Encoding: identity' -H 'If-Range: "v1"' \
+  -C - -D resume.headers -o file.part "$URL"
+```
+
+For the local proxy, use the original destination URL and add
+`-L --proxy http://127.0.0.1:18080` to both commands. Check the final
+response in `resume.headers` against the byte count you recorded.
+
+| Final response | What to do |
+| --- | --- |
+| `206 Partial Content` | Check that `Content-Range` starts at the saved byte count, the total matches the original size and the tag still matches. Discard a mismatched result. |
+| `200 OK` | The file changed or the origin ignored the range. Download the full file to a fresh path. Never append this response. |
+| `416 Range Not Satisfiable` | Compare the local size with the total in `Content-Range: bytes */N`. If they match, verify the checksum. Otherwise restart. |
+
+Before using the file, check its final size and compare its SHA-256 with
+the publisher's checksum when available.
+
+## Run the local proxy
+
+The Go client accepts HTTP, HTTPS CONNECT and SOCKS5 on **one port**,
+`127.0.0.1:18080`. It detects the protocol on each connection and opens
+an authenticated WebSocket to your Worker. Your application still verifies
+the destination certificate for HTTPS. No local CA is required.
+
+### Enable the tunnel
+
+If you operate the Worker, generate a long random token in a password manager.
+From the same checkout and Cloudflare account you used to deploy, run the
+following command and paste the token at the prompt.
+
+```sh
+make secret
+```
+
+This sets the [Worker secret](https://developers.cloudflare.com/workers/configuration/secrets/)
+`FERRY_TOKEN` and deploys a new version immediately. Share the token only with
+authorized clients. Replacing it requires updating and restarting the clients.
+If someone else operates the Worker, get the token from them and skip this step.
+
+### Start the client
+
+Install Go 1.26 or later to build from source. In Bash, set your own Worker
+origin and enter the token at the hidden prompt. Keep this terminal open.
+
+```bash
+export FERRY_ORIGIN=https://ferry-worker.your-subdomain.workers.dev
+read -rsp 'Ferry tunnel token: ' FERRY_TOKEN
+echo
+FERRY_TOKEN="$FERRY_TOKEN" make proxy
+unset FERRY_TOKEN
+```
+
+With a prebuilt binary, replace the `make proxy` line with
+`FERRY_TOKEN="$FERRY_TOKEN" ./ferry -worker "$FERRY_ORIGIN"`. To change the
+shared port, use `make proxy FERRY_PORT=18081`, `make local FERRY_PORT=18081`
+or add `-port 18081` to the binary command. Update your applications to match.
+
+When `FERRY_TOKEN` is unset, the client can read `~/.config/ferry/token` for
+the default instance only. Keep that file readable only by your user.
+
+### Send traffic through the proxy
+
+Once Ferry prints both proxy URLs, try either command in a second terminal.
+
+```sh
+curl --noproxy '' --proxy http://127.0.0.1:18080 -vI https://github.com/robots.txt
+curl --noproxy '' --proxy socks5h://127.0.0.1:18080 -vI https://github.com/robots.txt
+```
+
+For SOCKS5 applications, set the host to `127.0.0.1`, port to `18080` and
+authentication to **None**. Ferry handles Worker authentication. In curl,
+`socks5h://` sends the hostname to the Worker for DNS resolution.
+`socks5://` resolves it locally and sends the IP address. Use `socks5h://`
+when the Worker allowlist contains hostnames. Ferry supports TCP CONNECT
+for domains, IPv4 and IPv6. BIND and UDP are unsupported.
+
+For tools that read HTTP proxy variables, run this in a fresh terminal.
+
+```sh
+export http_proxy=http://127.0.0.1:18080
+export https_proxy=http://127.0.0.1:18080
+export no_proxy="localhost,127.0.0.1,::1${no_proxy:+,$no_proxy}"
+curl -IL http://github.com/robots.txt
+```
+
+Both variables use `http://` to select HTTP on the shared port.
+Other processes on this computer can also use the listener. Close the
+proxy-enabled shell when done and press Ctrl+C in the client terminal.
+
+## Install the extension
+
+Ferry Downloads rewrites matching download links on web pages. It works with
+instances that allow downloads without a token, including those with a
+server-side host allowlist.
+If building from source, run `make extensions` with Node.js, npm and `zip`
+installed. Both packages appear in `build/extensions/`.
+
+- **Chrome** — Extract `ferry-chrome.zip`. Open `chrome://extensions`,
+  enable **Developer mode**, click **Load unpacked** and select the folder
+  containing `manifest.json`.
+- **Firefox** — Open `about:debugging#/runtime/this-firefox`, click **Load
+  Temporary Add-on** and select `ferry-firefox.zip`.
+  Reload the temporary add-on after restarting Firefox.
+
+Open Ferry in the toolbar. Check the address before opening a download.
+To use your own Worker, click **Change**, enter an HTTPS origin such as
+`https://ferry.example.com` and click **Save**. Omit credentials, paths,
+queries and fragments. The footer shows which server receives the full
+download URL. Use **Change** → **Restore default** to return to the address
+built into the package.
+
+Reload existing tabs once after installation. Subsequent address changes
+update links immediately and preserve your rules and file types. Under
+**Proxy downloads from**, choose a mode.
+
+| Mode | Which downloads use Ferry? | Empty list |
+| --- | --- | --- |
+| **Only listed** | Downloads from listed domains and their subdomains | None |
+| **All except listed** (default) | Downloads from every other domain | All matching downloads |
+
+Each mode remembers its own rules. Ferry checks the download destination,
+even when the link appears on another site. Changes apply immediately to
+open tabs.
+
+| Rule | Matches |
+| --- | --- |
+| `example.com` | The domain itself and all subdomains |
+| `*.example.com` | Subdomains at any depth, excluding `example.com` itself |
+| `cdn*.example.com` | Hosts such as `cdn1.example.com` and `cdn-eu.example.com` |
+| `example.com/files/*` | HTTP or HTTPS downloads under `/files/` on the exact host |
+| `https://*.example.com/releases/*.zip` | ZIP paths under `/releases/` on HTTPS subdomains |
+
+Pasting a URL without a wildcard adds its domain. In a pattern, `*` matches
+zero or more characters within the host, path or query, including path
+separators. Hosts ignore case. Paths and queries preserve case. A pattern
+without a query matches any query string. Fragments do not affect matching.
+
+Both modes respect **File types**. To rewrite ZIP files alone, choose
+**Clear all** and select **.zip**. Turn Ferry off to restore original links.
+
+The extension handles ordinary HTTP and HTTPS links, including links added
+after page load. It skips blob URLs and cannot rewrite downloads started
+entirely by a script.
+
+### Choose how to open one link
+
+Hold **Alt** (**Option** on macOS) and left-click a link that Ferry rewrote
+to open the original destination once. The next click uses your normal
+rules. If your desktop intercepts Alt-click, use the right-click menu.
+
+Right-click an HTTP or HTTPS link and open **Ferry Downloads**. These
+actions work even when automatic rewriting is off or the link falls outside
+your domain and file type rules.
+
+| Action | Result |
+| --- | --- |
+| **Download with Ferry** | Open the link through your selected instance. |
+| **Download directly** | Open the original destination without Ferry. |
+| **Copy Ferry link** | Copy the link for your selected instance without opening it. |
+
+The two download actions open a new tab. Your browser may display the
+file or save it, depending on the response. The commands preserve the
+query and fragment and leave your settings unchanged. A copied link may
+contain a private download signature.
+
+Both browsers use `contextMenus` for the link actions and `clipboardWrite`
+to copy a URL. Ferry does not read the clipboard. The Chrome package also
+requests `offscreen` for versions that need a temporary document to copy text.
+
+### Back up or move your settings
+
+1. Open the Ferry popup and click **Import & export settings**.
+2. Click **Export settings** to download `ferry-settings.json`. You can use
+   the same file in Chrome and Firefox.
+3. On the destination browser, click **Import settings** and choose the file.
+   Compare the two columns. Expand the rule and file type lists to inspect
+   individual entries. Check the Ferry address before sending links there.
+4. Click **Replace settings** to apply the backup to open tabs, or **Cancel**
+   to keep your current settings. Import replaces both lists, including
+   empty ones. Invalid files and unsupported versions leave settings intact.
+
+Version 1 saves the active HTTPS address, automatic rewriting switch, mode,
+both rule lists and file types, including custom extensions. The address
+travels with the backup even if the other installation has a different
+default. Ferry processes backups up to 10 MiB locally. It excludes Ferry
+tokens and browsing history. Keep the file private if your URL patterns
+include sensitive query parameters.
+
+## Run locally
+
+For the full development setup, install Make, Node.js with npm, Go 1.26 or
+later and `zip`. Run `make install`, then choose a command.
+
+| Command | What it does |
+| --- | --- |
+| `make dev` | Starts the local Worker with hot reload. Open the address Wrangler prints. |
+| `make local` | Starts the local Worker and Go proxy with a temporary token. Traffic exits from your machine. |
+| `make proxy` | Starts the Go client against the deployed Worker selected by `FERRY_ORIGIN`. |
+| `make test-client` | Checks both link formats and the mixed proxy against local origins. It verifies full and resumed downloads by size and SHA-256 across redirects, including changed tags, ignored ranges and out-of-bounds requests. |
+| `make check` | Runs integration tests and builds the Worker, native client and both extensions without deploying. |
+| `make clients` | Builds standalone binaries for macOS, Linux and Windows on amd64 and arm64 in `build/client/`. |
+
+With `make local` running, try
+`curl --proxy http://127.0.0.1:18080 -I https://example.com/` in a second
+terminal. Press Ctrl+C to stop both processes. Run `make help` for all
+commands and see [AGENTS.md](AGENTS.md) for the architecture and focused checks.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Wrangler selects the wrong account | Run `npx wrangler whoami` after dependencies are installed. Set `CLOUDFLARE_ACCOUNT_ID` to the intended account before deployment. |
+| Connection refused on localhost | Check the listening port and keep the client running. Only one process can bind the same port. |
+| Ferry returns 401 on a download | Send the correct download header or restore anonymous downloads. A destination can also return its own 401. |
+| Ferry denies a destination with 403 | Check the hostname and any redirect hosts. Update `FERRY_ALLOWED_HOSTS` and redeploy. For tunnels, check the Worker status in the client log. |
+| Ferry reports invalid configuration (503) | Fix blank or malformed host entries and redeploy. Remove the setting entirely to allow all hosts. Replace a blank download token with `make download-secret`. |
+| The client reports Worker status 401 or 404 | Check the token for 401. For 404, check the Worker hostname and whether the operator enabled the tunnel. |
+| HTTP returns 502 or SOCKS5 reports an unreachable host | Check the client log. [Cloudflare TCP restrictions](https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/) can block private addresses and Cloudflare IP ranges even when a download link works. Ferry never retries the destination directly. |
+| Extension links use the wrong hostname | Open the popup, click **Change** and save the correct HTTPS origin. Refresh tabs opened before the extension was installed or updated. |
+
+## License
+
+[Apache License 2.0](LICENSE)
