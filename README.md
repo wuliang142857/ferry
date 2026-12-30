@@ -14,10 +14,34 @@
 > paste a public download URL, then click **Copy** and open the link in a new tab.
 > For private links, [deploy your own instance](#deploy-to-cloudflare).
 
-Create a download link in the web app, rewrite matching links with the
-browser extension, or point command-line tools at the local proxy.
-All three use the same Worker. By default, anyone with a download link
-can open it without installing Ferry.
+Ferry streams a file from its original host through your Cloudflare Worker.
+For a single download, [create a link](#create-a-link) and share it with
+someone who has no client installed. For repeated downloads, the Chrome
+and Firefox extensions can rewrite matching links automatically. For tools
+that expect a proxy, the Go client serves HTTP, HTTPS CONNECT and SOCKS5
+on one local port.
+
+## When should I use Ferry?
+
+**Can I download GitHub release assets?** Yes. Copy the asset URL from a
+public release into **Destination URL**. If you restrict destinations,
+allow the redirect hosts as well. Choose the file link, since a release
+page URL downloads the page itself.
+
+**Which download links does Ferry support?** Use a direct HTTP or HTTPS
+link to a file, such as a release archive, a dataset or a PDF. If you run
+your own Worker, you can [restrict downloads to specific domains](#limit-destinations).
+
+**Will every download be faster?** Transfer speeds depend on the route and
+the upstream server. Some hosts block Cloudflare traffic. Test a representative
+file on your own connection and [verify its checksum](#get-prebuilt-packages).
+
+**Can I use a private link?** Anyone with a Ferry link can read the original
+URL and query string. Keep signed URLs off the public demo. On your own Worker,
+[require a download token](#require-a-download-token) for scripted downloads.
+The browser extensions require anonymous downloads.
+
+## Quick links
 
 | What you want to do | Where to start |
 | --- | --- |
