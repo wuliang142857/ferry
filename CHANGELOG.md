@@ -3,11 +3,15 @@
 Releases through v0.5.0 predate the GitHub source snapshot and used
 separate client and extension versions.
 
-## Unreleased
+## 0.7.0
 
+- Download Chrome and Firefox extensions and Go clients for macOS,
+  Windows and Linux from the homepage. Use the GitHub link to view the source.
+- Keep HTTP uploads intact when the destination starts responding early.
 - Use one version for the release tag, npm package, browser extensions
   and Go client. Run `ferry --version` to check the installed client.
-
+- Run CodeQL and OpenSSF Scorecard on GitHub and show live checks and
+  a link to the public demo in the README.
 - Filter credentials on cross-origin redirects with or without a host
   allowlist. Unrestricted downloads now share the ten-redirect limit.
 - Isolate download responses from the homepage. HTML, XML and SVG download
