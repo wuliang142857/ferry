@@ -15,6 +15,17 @@ We review reports against the current source and the latest release.
 Include the installed version of each affected component, as users may
 upgrade them at different times.
 
+## Automated checks
+
+[CodeQL](https://github.com/wuliang142857/ferry/actions/workflows/codeql.yml)
+analyzes Go, JavaScript, TypeScript and GitHub Actions on pull requests
+to `main`, pushes to `main` and weekly. Its badge shows whether the
+workflow completed successfully. A successful scan can still raise alerts.
+
+[OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/wuliang142857/ferry)
+publishes a score for the project's security practices on pushes to `main`
+and weekly. Both workflows run only in the upstream Ferry repository.
+
 ## Operate your own instance
 
 Use a dedicated hostname without unrelated session cookies. Treat generated

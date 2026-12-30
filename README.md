@@ -2,6 +2,18 @@
 
 > One deployment. Web, browser, and CLI.
 
+[![Check and package](https://github.com/wuliang142857/ferry/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/wuliang142857/ferry/actions/workflows/check.yml)
+[![CodeQL workflow](https://github.com/wuliang142857/ferry/actions/workflows/codeql.yml/badge.svg)](https://github.com/wuliang142857/ferry/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/wuliang142857/ferry/badge)](https://scorecard.dev/viewer/?uri=github.com/wuliang142857/ferry)
+[![License](https://img.shields.io/github/license/wuliang142857/ferry)](LICENSE)
+
+> [!TIP]
+> **[Try Ferry in your browser →](https://ferry.vibelab.tools/)**
+>
+> No installation or Cloudflare account required. Choose **Use example** or
+> paste a public download URL, then click **Copy** and open the link in a new tab.
+> For private links, [deploy your own instance](#deploy-to-cloudflare).
+
 Create a download link in the web app, rewrite matching links with the
 browser extension, or point command-line tools at the local proxy.
 All three use the same Worker. By default, anyone with a download link
@@ -17,7 +29,7 @@ can open it without installing Ferry.
 | Continue a partial download | [Resume a download](#resume-a-download) |
 | Use curl, Git or other tools with proxy settings | [Run the local proxy](#run-the-local-proxy) |
 | Rewrite download links in Chrome or Firefox | [Install the extension](#install-the-extension) |
-| Try Ferry without a Cloudflare account | [Run locally](#run-locally) |
+| Run Ferry on your machine | [Run locally](#run-locally) |
 
 ## Deploy to Cloudflare
 
