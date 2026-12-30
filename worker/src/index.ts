@@ -17,7 +17,8 @@ const homepage = template.replaceAll("{{assets}}", assets).replaceAll("{{version
 async function handle(request: Request, env: Bindings) {
     const url = new URL(request.url);
     if (url.pathname === "/tunnel") return tunnel(request, env);
-    if (url.pathname === "/" && !url.search && (request.method === "GET" || request.method === "HEAD")) {
+    if (url.pathname === "/" && (request.method === "GET" || request.method === "HEAD") &&
+        [...url.searchParams.keys()].every(key => /^utm_[a-z0-9_]+$/i.test(key))) {
         return new Response(request.method === "HEAD" ? null : homepage, {
             headers: { "Content-Type": "text/html; charset=utf-8" },
         });

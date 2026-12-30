@@ -83,11 +83,20 @@ test("both address formats preserve upstream q values and raw query encoding", a
     }
 });
 
-test("serves the homepage only for reads of the bare root", async () => {
+test("campaign links serve the homepage without turning invalid targets into pages", async () => {
     const home = await proxy("/");
     assert.equal(home.status, 200);
     assert.match(home.headers.get("Content-Type"), /^text\/html/);
-    assert.match(await home.text(), /<title>Ferry/);
+    const html = await home.text();
+    assert.match(html, /<title>Ferry/);
+    const campaign = "/?utm_source=chatgpt.com&utm_medium=referral";
+    assert.equal(await (await proxy(campaign)).text(), html);
+    const head = await proxy(campaign, { method: "HEAD" });
+    assert.equal(head.status, 200);
+    assert.equal(head.body, null);
+    assert.equal((await proxy(campaign, { method: "POST" })).status, 400);
+    assert.equal((await proxy(campaign + "&q=")).status, 400);
+    assert.equal((await proxy("/?unknown=1")).status, 400);
     assert.equal((await proxy("/", { method: "HEAD" })).status, 200);
     assert.equal((await proxy("/", { method: "POST" })).status, 400);
 });

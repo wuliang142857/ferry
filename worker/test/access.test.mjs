@@ -49,6 +49,7 @@ async function start(t, settings) {
 test("a download token protects both URL forms but leaves the homepage and preflights public", async t => {
     const base = await start(t, { FERRY_DOWNLOAD_TOKEN: "download", FERRY_TOKEN: "tunnel" });
     assert.equal((await fetch(base)).status, 200);
+    assert.equal((await fetch(base + "/?utm_source=chatgpt.com")).status, 200);
     assert.equal((await fetch(base, { method: "HEAD" })).status, 200);
     const path = base + "/" + target;
     const options = await fetch(path, preflight);
@@ -56,6 +57,7 @@ test("a download token protects both URL forms but leaves the homepage and prefl
     assert.match(options.headers.get("Access-Control-Allow-Headers"), /x-ferry-download-token/i);
     assert.equal((await fetch(path, { method: "OPTIONS" })).status, 401);
     const urls = [path, base + "/?q=" + encodeURIComponent(target)];
+    assert.equal((await fetch(urls[1] + "&utm_campaign=launch")).status, 401);
     for (const url of urls) {
         assert.equal((await fetch(url, { headers: { Authorization: "Bearer tunnel" } })).status, 401);
         assert.equal((await fetch(url, { headers: { "X-Ferry-Download-Token": "tunnel" } })).status, 401);
