@@ -2,7 +2,6 @@
 set -eu
 
 version=$(node -p "require('./package.json').version")
-extension=$(node -p "require('./extension/manifest.json').version")
 revision=$(git rev-parse --verify HEAD)
 if [ -n "$(git status --porcelain --untracked-files=normal)" ]; then
     echo "Commit or set aside local changes before packaging a revision." >&2
@@ -11,7 +10,7 @@ fi
 output=build/release
 rm -rf "$output"
 mkdir -p "$output"
-printf 'Ferry v%s\nFerry Downloads v%s\nGit %s\n' "$version" "$extension" "$revision" > "$output/SOURCE.txt"
+printf 'Ferry v%s\nFerry Downloads v%s\nGit %s\n' "$version" "$version" "$revision" > "$output/SOURCE.txt"
 
 for os in darwin linux windows; do
     for arch in amd64 arm64; do
@@ -22,7 +21,13 @@ for os in darwin linux windows; do
     done
 done
 for browser in chrome firefox; do
-    cp "build/extensions/ferry-$browser.zip" "$output/ferry-downloads-v$extension-$browser.zip"
+    archive="$output/ferry-downloads-v$version-$browser.zip"
+    cp "build/extensions/ferry-$browser.zip" "$archive"
+    actual=$(unzip -p "$archive" manifest.json | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
+    if [ "$actual" != "$version" ]; then
+        echo "$browser manifest version $actual does not match $version." >&2
+        exit 1
+    fi
 done
 
 # Run the actual packaged executable on the host platform.
@@ -30,6 +35,7 @@ host=$(go env GOOS)-$(go env GOARCH)
 name=ferry-$host
 case "$host" in windows-*) name=$name.exe ;; esac
 unzip -q "$output/ferry-v$version-$host.zip" "$name" -d "$output"
+test "$("$output/$name" --version)" = "Ferry v$version"
 help=$("$output/$name" -help 2>&1)
 printf '%s\n' "$help" | grep -q -- '-worker'
 rm "$output/$name"

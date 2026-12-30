@@ -125,7 +125,12 @@ func loadToken(worker string) string {
 func main() {
 	port := flag.Int("port", 18080, "local HTTP and SOCKS5 proxy port")
 	worker := flag.String("worker", defaultWorker, "Worker base URL")
+	showVersion := flag.Bool("version", false, "print the Ferry version and exit")
 	flag.Parse()
+	if *showVersion {
+		fmt.Println("Ferry v" + version)
+		return
+	}
 	u, err := url.Parse(*worker)
 	if err != nil || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" ||
 		(u.Path != "" && u.Path != "/") {

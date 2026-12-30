@@ -57,9 +57,14 @@ the intended commit. For local packaging use `make packages` from a clean
 checkout with `zip`, `unzip` and `shasum` installed. The native smoke test
 requires macOS or Linux on amd64 or arm64.
 
-For an approved release, update the package version and changelog first.
-A pushed `release/vX.Y.Z` tag must match `package.json`. The workflow
-checks the tag, tests the project, verifies the eight archives and
-publishes the matching GitHub Release. Browser ZIP names use the version
-in `extension/manifest.json`. Publishing a release does not update
-Cloudflare or submit anything to a browser store.
+To prepare a release, run `make set-version VERSION=X.Y.Z` with the new
+version. This updates `package.json`, `package-lock.json`, the extension
+manifest and the Go version constant. Run `make check-version` and commit
+the four files with the changelog. The command creates no Git tag.
+
+When publication is approved, push the matching `release/vX.Y.Z` tag to
+GitHub. The workflow checks the tag against `package.json`, runs tests,
+verifies both packaged extension manifests and the native client's
+`--version` output, then publishes the eight ZIPs with checksums and
+source metadata. Cloudflare deployment and browser store submission are
+separate steps.

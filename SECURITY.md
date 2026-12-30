@@ -12,7 +12,8 @@ signed URLs and personal information. Please give maintainers time to
 investigate and prepare a fix before sharing details.
 
 We review reports against the current source and the latest release.
-Identify the extension version separately from the Worker and client.
+Include the installed version of each affected component, as users may
+upgrade them at different times.
 
 ## Operate your own instance
 

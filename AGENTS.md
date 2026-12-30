@@ -81,8 +81,7 @@ root `Makefile` as phony targets with a `##` help description and update
 - Keep deployment and secret commands separate from install, development,
   tests and builds. Run each only with authorization for that production
   change. `make deploy` publishes the Worker and its embedded homepage.
-  Update installed clients and extensions separately. Browser packages take
-  their version from `extension/manifest.json`, independent of `package.json`.
+  Update installed clients and extensions separately.
   `make secret` sets the tunnel token. `make download-secret` sets the
   download token. `make remove-download-secret` restores anonymous downloads
   for allowed hosts.
@@ -95,10 +94,14 @@ root `Makefile` as phony targets with a `##` help description and update
 
 ## Distribution
 
+- Use the root `package.json` version for every component. Run
+  `make set-version VERSION=X.Y.Z` to update it along with `package-lock.json`,
+  `extension/manifest.json` and `client/version.go`. Commit these files together.
+  Run `make check-version` to catch drift. Keep the settings backup schema
+  version independent of the release version.
 - `make packages` builds and verifies the six clients and two extension
-  archives without publishing. Run it from a clean Git checkout. Keep the
-  client and extension versions separate. Include source revision, notices
-  and checksums with the packages.
+  archives without publishing. Run it from a clean Git checkout. Include
+  the shared version, source revision, notices and checksums.
 - GitHub Actions checks pull requests and rehearses packaging on main.
   A matching `release/vX.Y.Z` tag can publish a GitHub Release. Keep tag
   creation, Worker deployment, store submission and making the repository

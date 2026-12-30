@@ -129,8 +129,8 @@ with its line in `SHA256SUMS`. On Windows use
   Choose `arm64` for Apple silicon or ARM64, and `amd64` for x86-64.
   Extract the executable, rename it to `ferry` or `ferry.exe` and follow
   [Start the client](#start-the-client).
-- Browser ZIPs start with `ferry-downloads-` and carry the extension
-  version. Follow [Install the extension](#install-the-extension) using
+- Browser ZIPs start with `ferry-downloads-`. Follow
+  [Install the extension](#install-the-extension) using
   the matching Chrome or Firefox archive.
 
 ## Upgrade Ferry
@@ -156,9 +156,10 @@ Run the following steps from the updated checkout for the components you use.
   at `chrome://extensions`. In Firefox, [load the new ZIP](#install-the-extension).
   Refresh open tabs and check the address in the popup.
 
-The `release/v0.5.0` tag includes Ferry Downloads **0.6.0** for both
-browsers. The extension has its own version number. Look for **Import &
-export settings** in the popup and **Ferry Downloads** in the link menu.
+Starting with 0.7.0, the release tag, Go client and both browser extensions
+share one version. Run `ferry --version` to check the client and open your
+browser's extension manager to check Ferry Downloads. You can compare both
+with the version in `SOURCE.txt`.
 
 ### Check browser support for range requests
 
@@ -538,6 +539,8 @@ later and `zip`. Use `make install` to prefetch dependencies or run
 | `make test-client` | Checks both link formats and the mixed proxy against local origins. It verifies full and resumed downloads by size and SHA-256 across redirects, including changed tags, ignored ranges and out-of-bounds requests. |
 | `make test-extension` | Tests address confirmation, link routing, manual actions and backup validation. |
 | `make check` | Runs integration tests and builds the Worker, native client and both extensions without deploying. |
+| `make check-version` | Checks the npm lockfile, extension manifest and Go client against `package.json`. |
+| `make set-version VERSION=X.Y.Z` | Updates the shared version in the source files without creating a tag or publishing. |
 | `make packages` | Builds and tests eight ZIPs, records the source revision and verifies SHA-256 checksums in `build/release/`. Requires a clean Git checkout, `zip`, `unzip` and `shasum`. |
 | `make clients` | Builds standalone binaries for macOS, Linux and Windows on amd64 and arm64 in `build/client/`. |
 

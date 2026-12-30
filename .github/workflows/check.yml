@@ -26,10 +26,10 @@ jobs:
         with:
           go-version-file: client/go.mod
           cache-dependency-path: client/go.sum
-      - run: make check
       - name: Check release version
         if: startsWith(github.ref, 'refs/tags/')
         run: test "$GITHUB_REF_NAME" = "release/v$(node -p "require('./package.json').version")"
+      - run: make check
       - run: make packages
         if: github.event_name != 'pull_request'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -58,6 +58,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           shasum -a 256 -c SHA256SUMS
+          grep -Fx "Ferry ${GITHUB_REF_NAME#release/}" SOURCE.txt
           grep -Fx "Git $GITHUB_SHA" SOURCE.txt
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --generate-notes --title "Ferry ${GITHUB_REF_NAME#release/}" \

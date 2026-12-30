@@ -4,7 +4,7 @@ FERRY_ORIGIN ?= https://ferry.vibelab.tools
 FERRY_PORT ?= 18080
 export FERRY_ENV FERRY_ORIGIN FERRY_PORT
 
-.PHONY: help install dev local proxy types typecheck test test-worker test-client test-extension \
+.PHONY: help install set-version check-version dev local proxy types typecheck test test-worker test-client test-extension \
         build worker client extensions clients packages check deploy secret download-secret remove-download-secret clean
 
 help: ## Show available commands
@@ -13,6 +13,12 @@ help: ## Show available commands
 install: ## Install locked npm and Go dependencies
 	npm ci
 	cd client && go mod download
+
+set-version: ## Update all release versions with VERSION=X.Y.Z without creating a tag
+	node scripts/version.mjs --set "$$VERSION"
+
+check-version: ## Verify that the lockfile, extension and Go client match package.json
+	node scripts/version.mjs
 
 node_modules/.package-lock.json: package.json package-lock.json
 	npm ci
@@ -49,13 +55,13 @@ build: worker client extensions ## Build all components for this machine
 worker: node_modules/.package-lock.json ## Type-check and bundle the Worker without deploying
 	npm run build -- --env "$$FERRY_ENV"
 
-client: ## Build the native proxy executable
+client: check-version ## Build the native proxy executable
 	cd client && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ../build/client/ferry .
 
-extensions: ## Package Chrome and Firefox extensions for FERRY_ORIGIN
+extensions: check-version ## Package Chrome and Firefox extensions for FERRY_ORIGIN
 	npm run build:extensions
 
-clients: ## Cross-compile macOS, Linux and Windows for amd64 and arm64
+clients: check-version ## Cross-compile macOS, Linux and Windows for amd64 and arm64
 	@cd client && set -e; for os in darwin linux windows; do \
 		for arch in amd64 arm64; do \
 			out=../build/client/ferry-$$os-$$arch; \

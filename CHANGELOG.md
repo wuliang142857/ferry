@@ -1,9 +1,12 @@
 # Changelog
 
-Ferry and Ferry Downloads use independent versions. Releases through
-v0.5.0 predate the GitHub source snapshot.
+Releases through v0.5.0 predate the GitHub source snapshot and used
+separate client and extension versions.
 
 ## Unreleased
+
+- Use one version for the release tag, npm package, browser extensions
+  and Go client. Run `ferry --version` to check the installed client.
 
 - Filter credentials on cross-origin redirects with or without a host
   allowlist. Unrestricted downloads now share the ten-redirect limit.
