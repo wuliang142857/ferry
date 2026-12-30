@@ -18,7 +18,7 @@ separate.
 
 - The homepage in `worker/src/index.html` and the Chrome and Firefox
   extensions in `extension/` generate links without the Go client or a token.
-- Keep the homepage, guide and discovery files in `worker/src/pages.ts`
+- Keep the homepage, guide, privacy policy and discovery files in `worker/src/pages.ts`
   public. Serve the homepage for GET and HEAD with no query or only UTM
   parameters. Keep canonical links and the sitemap on the request origin.
   Exclude proxied files from indexing with `X-Robots-Tag: noindex`.
@@ -77,8 +77,10 @@ root `Makefile` as phony targets with a `##` help description and update
   `FERRY_ORIGIN` selects the client endpoint and the packaged extension default.
   Both default to the maintainers' instance. Keep the saved popup override
   independent of download rules and restore the packaged default on reset.
-  Require confirmation of the exact HTTPS origin before rewriting or
-  generating links. Never treat a settings backup as consent.
+  Require consent for the exact HTTPS origin before routing clicks or
+  generating proxy links. Never modify page links. Recheck approval in
+  the background and clear it on every settings import. Package the same
+  extension privacy policy that the Worker serves at `/privacy/`.
 - Use `make types` to regenerate Worker declarations or `make typecheck` to
   regenerate and check them. Never edit or commit `worker/worker-configuration.d.ts`
   or generated files under `build/`. Use `make clean` to remove them.

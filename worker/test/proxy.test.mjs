@@ -92,7 +92,7 @@ test("the sitemap and page metadata use this Worker origin and exclude download 
     const sitemap = await proxy("/sitemap.xml");
     assert.match(sitemap.headers.get("Content-Type"), /^application\/xml/);
     const entries = Array.from((await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g), m => m[1]);
-    assert.deepEqual(entries, [base + "/", base + "/docs/"]);
+    assert.deepEqual(entries, [base + "/", base + "/docs/", base + "/privacy/"]);
     for (const url of entries) {
         const page = await fetch(url + "?utm_source=chatgpt.com");
         assert.equal(page.status, 200);

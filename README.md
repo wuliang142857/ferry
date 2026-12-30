@@ -17,7 +17,7 @@
 Ferry streams a file from its original host through your Cloudflare Worker.
 For a single download, [create a link](#create-a-link) and share it with
 someone who has no client installed. For repeated downloads, the Chrome
-and Firefox extensions can rewrite matching links automatically. For tools
+and Firefox extensions can route matching clicks automatically. For tools
 that expect a proxy, the Go client serves HTTP, HTTPS CONNECT and SOCKS5
 on one local port.
 
@@ -52,7 +52,7 @@ The browser extensions require anonymous downloads.
 | Share a download link | [Create a link](#create-a-link) |
 | Continue a partial download | [Resume a download](#resume-a-download) |
 | Use curl, Git or other tools with proxy settings | [Run the local proxy](#run-the-local-proxy) |
-| Rewrite download links in Chrome or Firefox | [Install the extension](#install-the-extension) |
+| Route download clicks in Chrome or Firefox | [Install the extension](#install-the-extension) |
 | Run Ferry on your machine | [Run locally](#run-locally) |
 
 ## Deploy to Cloudflare
@@ -123,7 +123,7 @@ the same request without a token returns `401`.
 `FERRY_ORIGIN` selects the instance for `make proxy` and the packaged default
 for `make extensions`. Both default to the [maintainers' instance](https://ferry.vibelab.tools/).
 You can change the [installed extension's address](#install-the-extension)
-in its popup. These settings do not select a Worker for deployment or secret changes.
+through the toolbar. These settings do not select a Worker for deployment or secret changes.
 
 ### Use a custom domain (optional)
 
@@ -139,7 +139,7 @@ custom_domain = true
 
 Run `make deploy` again. Cloudflare provisions [DNS and TLS for the custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
 Update `FERRY_ORIGIN` for the client and change the address in the extension
-popup. The homepage generates links using the address you opened.
+setup page. The homepage generates links using the address you opened.
 
 ## Get prebuilt packages
 
@@ -454,36 +454,47 @@ proxy-enabled shell when done and press Ctrl+C in the client terminal.
 
 ## Install the extension
 
-Ferry Downloads rewrites matching download links on web pages. It works with
-instances that allow downloads without a token, including those with a
-server-side host allowlist.
+Ferry Downloads routes file links when you click them. It leaves page links
+intact. It works with instances that allow downloads without a token,
+including those with a server-side host allowlist.
+
 If building from source, run `make extensions` with Node.js, npm and `zip`
 installed. Both packages appear in `build/extensions/`.
 
 - **Chrome** — Extract `ferry-chrome.zip`. Open `chrome://extensions`,
   enable **Developer mode**, click **Load unpacked** and select the folder
   containing `manifest.json`.
-- **Firefox** — Open `about:debugging#/runtime/this-firefox`, click **Load
+- **Firefox 140+** — Open `about:debugging#/runtime/this-firefox`, click **Load
   Temporary Add-on** and select `ferry-firefox.zip`.
   Reload the temporary add-on after restarting Firefox.
 
 ### Confirm the receiving server
 
-Open Ferry in the toolbar. On first use, including upgrades from versions
-before 0.7.0, links stay unchanged until you click **Confirm address**.
-Choose **Not now** to keep browsing directly. Using **Download with Ferry**
-or **Copy Ferry link** before confirmation opens setup locally. Repeat the
-action after confirming. **Download directly** always remains available.
+Ferry starts off. Setup opens on installation and when upgrading from a
+version before 0.8.0. Your saved address and rules survive the upgrade.
+Refresh existing tabs after installing or upgrading. If you closed setup,
+open Ferry in the toolbar and choose **Set up Ferry**.
 
-To use your own Worker, click **Change**, enter an HTTPS origin such as
-`https://ferry.example.com` and click **Save**. Omit credentials, paths,
-queries and fragments. Use **Change** → **Restore default** to return to the
-packaged address. Confirm each new address before using it. Opening a Ferry
-link sends its full destination URL, including any signed query parameters,
-to that server.
+Check the **Ferry server** address. Official builds suggest the
+[public demo](https://ferry.vibelab.tools/). For your own server, enter
+an HTTPS origin such as `https://ferry.example.com` without credentials,
+a path, a query or a fragment. A server receives the **full download URL**
+including query parameters and signed tokens, and can read the file.
+Use public files and a server you trust. See the [extension privacy
+summary](PRIVACY.md#browser-extension) or open **Privacy policy** in setup.
 
-Refresh existing tabs after installation or upgrade. Confirming a new
-address updates links in open tabs and preserves your rules and file types.
+- **Allow automatic routing** sends matching clicks through Ferry.
+  The initial rule covers all domains and the selected file types.
+- **Allow right-click only** keeps ordinary clicks direct. Choose this
+  first to configure rules before turning on automatic routing.
+- **Turn Ferry off** stops both automatic and manual proxy actions.
+
+The toolbar switch changes between automatic and right-click use.
+**Change** opens setup to select another server or restore the default.
+**Revoke access** stops new proxy actions and preserves your rules.
+Using a proxy menu action without approval opens setup. Repeat the
+action after approval. **Download directly** remains available.
+
 Under **Proxy downloads from**, choose a mode.
 
 | Mode | Which downloads use Ferry? | Empty list |
@@ -508,21 +519,22 @@ zero or more characters within the host, path or query, including path
 separators. Hosts ignore case. Paths and queries preserve case. A pattern
 without a query matches any query string. Fragments do not affect matching.
 
-Both modes respect **File types**. To rewrite ZIP files alone, choose
-**Clear all** and select **.zip**. Turn Ferry off to restore original links.
-
-The extension handles ordinary HTTP and HTTPS links, including links added
-after page load. It skips blob URLs and cannot rewrite downloads started
-entirely by a script.
+Both modes respect **File types**. For ZIP files alone, choose **Clear all**
+and select **.zip**. Ferry checks ordinary HTTP and HTTPS links, including
+links added after page load. It skips blob URLs, script-generated clicks
+and events already canceled by the page. A site that handles its own
+downloads may require the right-click menu.
 
 ### Choose how to open one link
 
-Hold **Alt** (**Option** on macOS) and left-click a link that Ferry rewrote
-to open the original destination once. The next click uses your normal
-rules. If your desktop intercepts Alt-click, use the right-click menu.
+Use a middle click or Ctrl/Command-click to open a matching link in a
+background tab. Add Shift to focus it. Links targeting a new tab and
+matches inside frames open in a separate tab. Hold **Alt** (**Option**
+on macOS) and left-click to go directly to the original destination once.
+If your desktop intercepts Alt-click, use the right-click menu.
 
 Right-click an HTTP or HTTPS link and open **Ferry Downloads**. These
-actions work even when automatic rewriting is off or the link falls outside
+actions work even when automatic routing is off or the link falls outside
 your domain and file type rules.
 
 | Action | Result |
@@ -550,10 +562,10 @@ requests `offscreen` for versions that need a temporary document to copy text.
    individual entries. Check the Ferry address before sending links there.
 4. Click **Replace settings** to apply the backup to open tabs, or **Cancel**
    to keep your current settings. Import replaces both lists, including
-   empty ones. If the address changes, confirm it in the popup before use.
+   empty ones. After any import, approve the server and choose a mode again.
    Invalid files and unsupported versions leave settings intact.
 
-Version 1 saves the active HTTPS address, automatic rewriting switch, mode,
+Version 1 saves the active HTTPS address, automatic routing preference, mode,
 both rule lists and file types, including custom extensions. The address
 travels with the backup even if the other installation has a different
 default. Ferry processes backups up to 10 MiB locally. It excludes Ferry
@@ -576,6 +588,8 @@ later and `zip`. Use `make install` to prefetch dependencies or run
 | `make check` | Runs integration tests and builds the Worker, native client and both extensions without deploying. |
 | `make check-version` | Checks the npm lockfile, extension manifest and Go client against `package.json`. |
 | `make set-version VERSION=X.Y.Z` | Updates the shared version in the source files without creating a tag or publishing. |
+| `make extensions` | Builds the Chrome and Firefox ZIPs in `build/extensions/`. |
+| `make store` | Stages upload ZIPs, reviewer source, screenshots and [listing materials](extension/store/README.md) in `build/store/` from a clean checkout. Does not publish. |
 | `make packages` | Builds and tests eight ZIPs, records the source revision and verifies SHA-256 checksums in `build/release/`. Requires a clean Git checkout, `zip`, `unzip` and `shasum`. |
 | `make clients` | Builds standalone binaries for macOS, Linux and Windows on amd64 and arm64 in `build/client/`. |
 
@@ -595,11 +609,12 @@ commands and see [AGENTS.md](AGENTS.md) for the architecture and focused checks.
 | Ferry reports invalid configuration (503) | Fix blank or malformed host entries and redeploy. Remove the setting entirely to allow all hosts. Replace a blank download token with `make download-secret`. |
 | The client reports Worker status 401 or 404 | Check the token for 401. For 404, check the Worker hostname and whether the operator enabled the tunnel. |
 | HTTP returns 502 or SOCKS5 reports an unreachable host | Check the client log. [Cloudflare TCP restrictions](https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/) can block private addresses and Cloudflare IP ranges even when a download link works. Ferry never retries the destination directly. |
-| Extension links use the wrong hostname | Open the popup, click **Change** and save and confirm the correct HTTPS origin. Refresh tabs opened before the extension was installed or updated. |
+| Extension links use the wrong hostname | Open the popup, choose **Change** and approve the correct HTTPS origin. Refresh tabs opened before the extension was installed or updated. |
 
 ## Project resources
 
 - [Changelog](CHANGELOG.md) and [contribution guide](CONTRIBUTING.md)
+- [Extension store materials](extension/store/README.md)
 - [Privacy and data flow](PRIVACY.md) and [private security reports](SECURITY.md)
 - [Code of conduct](CODE_OF_CONDUCT.md)
 

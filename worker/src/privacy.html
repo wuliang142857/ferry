@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{metadata}}
+    <style>
+        body { max-width: 680px; padding: 32px 22px 64px; margin: auto; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #344967; }
+        h1, h2, strong { color: #101f36; }
+        h1 { font-size: clamp(26px, 5vw, 36px); letter-spacing: -.04em; line-height: 1.15; }
+        h2 { margin: 28px 0 6px; font-size: 20px; letter-spacing: -.02em; }
+        p { margin: 0 0 12px; }
+        a { color: #1556cf; text-underline-offset: 3px; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Ferry Downloads privacy policy</h1>
+        <p>This policy covers the Chrome and Firefox extensions starting with version 0.8.0.
+            Use Ferry for public files. <strong>A signed URL can give the server access to a private file.</strong></p>
+        <h2>When does a link leave my browser?</h2>
+        <p>Ferry starts off. If you allow automatic routing, Ferry checks the link you activate
+            on HTTP and HTTPS pages, including frames. It compares the destination and file name
+            with your rules on your device. It leaves the page’s links intact.</p>
+        <p>Activating a matching link or choosing <strong>Download with Ferry</strong> opens
+            a URL on the HTTPS server you approved. The server receives the destination URL,
+            including its query string, and normal request data such as your IP address and browser headers.
+            URL fragments stay in the browser. The server requests the file from its host and streams
+            the response. The operator and its hosting provider can see the URL and file contents.
+            An HTTP destination can expose the upstream transfer in transit.</p>
+        <p>Official builds suggest the maintainers’ public instance at ferry.vibelab.tools,
+            hosted on Cloudflare Workers. Custom builds can suggest another server.
+            Check the address in setup before allowing downloads. The destination host and any
+            redirect hosts receive requests from the server.</p>
+        <h2>What stays on my device?</h2>
+        <p>Ferry stores your server choice, approval, rules and file types in local browser storage.
+            It keeps no download history and includes no analytics or advertising.
+            Your browser may record URLs in history and downloads.
+            <strong>Copy Ferry link</strong> writes the link to your clipboard without opening it.
+            Ferry does not read the clipboard. Anyone with the copied URL may be able to access the file.</p>
+        <p>Exported settings include your server and rules, which can contain sensitive patterns.
+            Backups exclude approval. Delete exported files separately.</p>
+        <h2>How long is data kept?</h2>
+        <p>The published Worker code logs the request method and status, without the URL or file contents.
+            Server operators, hosting providers and destination sites control their own logging and retention.
+            Ask the operator of your selected server about its records before using it.</p>
+        <h2>How do I stop sharing?</h2>
+        <p>Switch to <strong>Right-click only</strong> to stop automatic routing.
+            Choose <strong>Revoke access</strong> in the toolbar popup to stop new transfers through Ferry.
+            Removing the extension clears its local settings. Previously copied links still work.</p>
+        <h2>Limited use</h2>
+        <p>We use extension data only to provide the download routing you request. We do not sell it,
+            use it for advertising or share it for unrelated purposes. Our use of information received
+            from Google APIs complies with the <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">Chrome Web Store User Data Policy</a>,
+            including its Limited Use requirements.</p>
+        <p>For privacy or security concerns, <a href="https://github.com/wuliang142857/ferry/security/advisories/new">contact the maintainers privately</a>.
+            Leave out private URLs and tokens.</p>
+    </main>
+</body>
+</html>

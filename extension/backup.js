@@ -33,7 +33,7 @@ function render() {
     body.replaceChildren();
     const rows = [
         ["Ferry address", data => data.ferryOrigin],
-        ["Auto-rewrite", data => data.rules.enabled ? "On" : "Off"],
+        ["Automatic downloads", data => data.rules.enabled ? "On" : "Off"],
         ["Mode", data => data.rules.scope === "include" ? "Only listed" : "All except listed"],
         ["Include rules", data => describe(data.rules.include)],
         ["Exclude rules", data => describe(data.rules.exclude)],
@@ -106,16 +106,13 @@ get("apply").onclick = async () => {
     const { ferryOrigin, rules } = pending;
     get("apply").disabled = get("cancel").disabled = get("import").disabled = true;
     try {
-        const changed = ferryOrigin !== current.ferryOrigin;
-        const settings = { rules, ferryOrigin: ferryOrigin === defaultOrigin ? null : ferryOrigin };
-        if (changed) settings.confirmedOrigin = null;
-        await storage.local.set(settings);
+        await storage.local.set({
+            rules, ferryOrigin: ferryOrigin === defaultOrigin ? null : ferryOrigin, routingOrigin: null,
+        });
         current = pending;
         pending = null;
         render();
-        message(changed
-            ? "Settings imported. Open Ferry in the toolbar to confirm the new address."
-            : "Settings imported. Your existing address approval is unchanged.");
+        message("Settings imported. Open Ferry in the toolbar to approve downloads again.");
     } catch {
         message("Could not save this backup. Your settings are unchanged.", true);
     } finally {

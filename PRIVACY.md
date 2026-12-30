@@ -20,24 +20,24 @@ logs, browser history and operator analytics have separate settings.
 
 ## Browser extension
 
-The extension reads links on HTTP and HTTPS pages, including frames, to
-apply file and destination rules. It processes matching locally. It needs
-your confirmation before rewriting links or generating a link for a new
-server. A rewritten address is visible to the page. Browsers and websites
-can request links before you click them. Exclude sensitive sites or use
-**Only listed** when you need tighter control.
+Starting with 0.8.0, Ferry checks HTTP and HTTPS links locally on user
+activation, including in frames. Page links stay intact. Automatic routing
+and right-click proxy actions require approval of the chosen HTTPS server.
+An approved server receives the requested URL including query parameters
+and can read the file. Use public downloads. Choose **Right-click only** for
+manual control or **Revoke access** to stop new transfers.
 
-The packaged default is the maintainers' instance unless the builder
-sets `FERRY_ORIGIN`. Check the displayed server before confirming it.
-The extension stores rules, approval and the server address in local
-browser storage. It uses context menus for individual actions and writes
-links to the clipboard on request. Chrome may use an offscreen document
-for that write. The extension does not read clipboard contents.
+Official builds suggest the maintainers’ public instance. A custom build
+can set `FERRY_ORIGIN`. Rules, server choice and approval stay in local
+browser storage. Backups exclude approval and may include sensitive URL
+patterns. Importing any backup requires fresh consent. Chrome may use an
+offscreen document to copy a link. Ferry never reads your clipboard.
 
-Backups include the address and rules, which may contain private URL
-patterns. They exclude approval, browsing history and Ferry tokens.
-Import and export happen on the device. Restore the default address or
-edit rules in the popup. Remove exported files separately.
+Open **Privacy policy** in setup for the complete offline notice. The
+Worker serves the [same policy](worker/src/privacy.html) at `/privacy/`.
+Our use of information received from Google APIs complies with the
+[Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/limited-use),
+including its Limited Use requirements.
 
 ## Local proxy
 

@@ -13,16 +13,18 @@ if (origin.protocol !== "https:" || origin.port || origin.username || origin.pas
 function customize(file) {
     return readFileSync(resolve("extension", file), "utf8").replaceAll(defaultHost, origin.hostname);
 }
+const privacy = readFileSync("worker/src/privacy.html", "utf8")
+    .replace("{{metadata}}", "<title>Ferry Downloads privacy policy</title>");
 const manifest = JSON.parse(customize("manifest.json"));
 const shared = [
-    "icons", "settings.js", "content.js", "background.js",
+    "icons", "setup.html", "setup.js", "setup.css", "settings.js", "content.js", "background.js",
     "popup.html", "popup.css", "popup.js", "backup.html", "backup.css", "backup-format.js", "backup.js",
 ];
 
 for (const browser of ["chrome", "firefox"]) {
     const dest = resolve("build/extensions", "ferry-" + browser);
     const archive = dest + ".zip";
-    const files = browser === "chrome" ? [...shared, "clipboard.html", "clipboard.js"] : shared;
+    const files = browser === "chrome" ? [...shared, "offscreen.js", "clipboard.html", "clipboard.js"] : shared;
     rmSync(dest, { recursive: true, force: true });
     mkdirSync(dest, { recursive: true });
     for (const file of files) {
@@ -32,20 +34,23 @@ for (const browser of ["chrome", "firefox"]) {
 
     for (const notice of ["LICENSE", "NOTICE"]) cpSync(notice, resolve(dest, notice));
 
+    writeFileSync(dest + "/privacy.html", privacy);
     const config = { ...manifest };
     if (browser === "firefox") {
         config.permissions = manifest.permissions.filter(name => name !== "offscreen");
         config.background = { scripts: ["settings.js", "background.js"] };
         config.browser_specific_settings = {
+            gecko_android: { strict_min_version: "142.0" },
             gecko: {
                 id: "downloads@" + origin.hostname,
+                strict_min_version: "140.0",
                 data_collection_permissions: { required: ["browsingActivity", "websiteContent"] },
             },
         };
     }
     writeFileSync(dest + "/manifest.json", JSON.stringify(config, null, 2) + "\n");
     rmSync(archive, { force: true });
-    execFileSync("zip", ["-q", "-X", "-r", archive, "manifest.json", "LICENSE", "NOTICE", ...files], {
+    execFileSync("zip", ["-q", "-X", "-r", archive, "manifest.json", "privacy.html", "LICENSE", "NOTICE", ...files], {
         cwd: dest,
         env: { ...process.env, COPYFILE_DISABLE: "1" },
     });

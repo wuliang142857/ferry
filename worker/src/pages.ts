@@ -1,5 +1,6 @@
 import { version } from "../../package.json";
 import guide from "./docs.html";
+import privacy from "./privacy.html";
 import preview from "./ferry.png";
 import template from "./index.html";
 
@@ -18,6 +19,11 @@ const pages = {
         html: guide,
         title: "Ferry guide — Download links, browser extensions and local proxy",
         description: "Learn how to download a GitHub release, resume a transfer with curl, install Ferry in Chrome or Firefox and run a local HTTP or SOCKS5 proxy.",
+    },
+    "/privacy/": {
+        html: privacy,
+        title: "Ferry Downloads privacy policy",
+        description: "See how the Chrome and Firefox extensions handle download links, server permissions and local settings.",
     },
 };
 
@@ -55,10 +61,12 @@ export function publicPage(url: URL, head: boolean): Response | undefined {
     const origin = url.origin.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
     switch (pathname) {
         case "/":
+        case "/privacy/":
         case "/docs/":
             return respond(renderPage(pathname, origin), "text/html; charset=utf-8");
+        case "/privacy":
         case "/docs":
-            return Response.redirect(url.origin + "/docs/", 301);
+            return Response.redirect(url.origin + pathname + "/", 301);
         case "/ferry.png":
             return respond(preview, "image/png");
         case "/favicon.svg":

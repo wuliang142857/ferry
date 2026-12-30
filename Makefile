@@ -5,7 +5,7 @@ FERRY_PORT ?= 18080
 export FERRY_ENV FERRY_ORIGIN FERRY_PORT
 
 .PHONY: help install set-version check-version dev local proxy types typecheck test test-worker test-client test-extension \
-        build worker client extensions clients packages check deploy secret download-secret remove-download-secret clean
+        build worker client extensions clients packages store check deploy secret download-secret remove-download-secret clean
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  make %-22s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -61,6 +61,15 @@ client: check-version ## Build the native proxy executable
 extensions: check-version ## Package Chrome and Firefox extensions for FERRY_ORIGIN
 	npm run build:extensions
 
+store: extensions ## Stage desktop store ZIPs, reviewer source and listing materials without publishing
+	@test "$$FERRY_ORIGIN" = https://ferry.vibelab.tools || { echo "Use the official server for the store listing."; exit 1; }
+	@test -z "$$(git status --porcelain)" || { echo "Commit or set aside changes before preparing reviewer source."; exit 1; }
+	mkdir -p build/store
+	git archive --format=zip -o build/store/review-source.zip HEAD Makefile LICENSE NOTICE package.json package-lock.json \
+		scripts/version.mjs client/version.go worker/src/privacy.html extension
+	cp build/extensions/ferry-chrome.zip build/extensions/ferry-firefox.zip extension/icons/128.png \
+		extension/store/README.md extension/store/*.png build/store/
+
 clients: check-version ## Cross-compile macOS, Linux and Windows for amd64 and arm64
 	@cd client && set -e; for os in darwin linux windows; do \
 		for arch in amd64 arm64; do \
@@ -89,5 +98,5 @@ remove-download-secret: node_modules/.package-lock.json ## Restore anonymous dow
 	./node_modules/.bin/wrangler secret delete FERRY_DOWNLOAD_TOKEN --env "$$FERRY_ENV"
 
 clean: ## Remove generated bundles, executables and Worker types
-	rm -rf build/worker build/client build/extensions build/release
+	rm -rf build/worker build/client build/extensions build/release build/store
 	rm -f worker/worker-configuration.d.ts

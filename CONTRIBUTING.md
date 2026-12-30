@@ -1,7 +1,7 @@
 # Contributing to Ferry
 
 Ferry has three entry points. The Worker serves the homepage and download
-links. The browser extension rewrites matching links. The Go client sends
+links. The browser extension routes matching clicks. The Go client sends
 HTTP, HTTPS CONNECT and SOCKS5 traffic through an authenticated tunnel.
 
 ## Get started
@@ -29,9 +29,10 @@ a temporary Worker and proxy. Traffic exits from your own machine.
 | Shared behavior or build | Run `make check`. Use `make clients` for cross-platform Go changes. |
 
 For extension changes, use a local page with a ZIP link. Verify that
-declining leaves the link alone. Confirm a trusted address, test both
-rule modes, then import settings for a different server. Rewriting must
-pause until the new server is approved.
+page links stay unchanged before and after consent. Test automatic and
+manual routing, direct bypass and both rule modes. Import settings for
+a different server. Routing must pause until the server is approved.
+See the [store review checklist](extension/store/README.md).
 
 ## Submit a change
 

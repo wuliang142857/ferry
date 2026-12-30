@@ -1,4 +1,4 @@
-if (typeof importScripts === "function") importScripts("settings.js");
+if (typeof importScripts === "function") importScripts("settings.js", "offscreen.js");
 
 const api = globalThis.browser ?? chrome;
 const actions = {
@@ -7,11 +7,38 @@ const actions = {
     copy: "Copy Ferry link",
 };
 
-api.runtime.onInstalled.addListener(() => {
+function openSetup() {
+    return api.tabs.create({ url: api.runtime.getURL("setup.html") });
+}
+
+api.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
     const web = ["http://*/*", "https://*/*"];
     for (const [id, title] of Object.entries(actions)) {
         api.contextMenus.create({ id, title, contexts: ["link"], documentUrlPatterns: web, targetUrlPatterns: web });
     }
+    if (reason === "install" || (reason === "update" && /^0\.[0-7]\./.test(previousVersion))) {
+        storage.local.remove("confirmedOrigin");
+        openSetup();
+    }
+});
+
+// Check the active server and rules again in case a tab still has older settings.
+async function openDownload(message, sender) {
+    const routing = await readRouting();
+    if (message.origin !== routing.routingOrigin) return;
+    const proxy = matchingDownload(routing, sender.url, message.href, message.download);
+    if (!proxy) return;
+    const url = message.direct ? message.href : proxy;
+    if (message.newTab || sender.frameId !== 0) {
+        return api.tabs.create({ url, windowId: sender.tab.windowId, active: message.active });
+    }
+    return api.tabs.update(sender.tab.id, { url });
+}
+
+api.runtime.onMessage.addListener((message, sender, respond) => {
+    if (sender.id !== api.runtime.id || !sender.tab || !sender.url || message?.type !== "activate") return;
+    openDownload(message, sender).then(() => respond(true), () => respond(false));
+    return true;
 });
 
 function webLink(value) {
@@ -40,32 +67,18 @@ function downloadLinks(href, origin) {
     return { direct: url.href, ferry: instance.href + url.href };
 }
 
-async function copyLink(text) {
-    if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
-
-    // Older Chrome service workers need an extension document to write the clipboard.
-    await chrome.offscreen.createDocument({
-        url: "clipboard.html",
-        reasons: ["CLIPBOARD"],
-        justification: "Copy the Ferry link selected from the context menu.",
-    });
-    try {
-        const copied = await chrome.runtime.sendMessage({ type: "copy", text });
-        if (!copied) throw new Error("Could not copy the Ferry link.");
-    } finally {
-        await chrome.offscreen.closeDocument();
-    }
-}
-
 async function handleLink({ menuItemId, linkUrl }) {
-    const { ferryOrigin, confirmedOrigin } = await storage.local.get(["ferryOrigin", "confirmedOrigin"]);
+    const { ferryOrigin, routingOrigin } = await readRouting();
     const origin = ferryOrigin ?? defaultOrigin;
-    if (menuItemId !== "direct" && confirmedOrigin !== origin) {
-        return api.tabs.create({ url: api.runtime.getURL("popup.html") });
+    if (menuItemId !== "direct" && routingOrigin !== origin) {
+        return openSetup();
     }
     const links = downloadLinks(linkUrl, origin);
     if (!links) return;
-    if (menuItemId === "copy") return copyLink(links.ferry);
+    if (menuItemId === "copy") {
+        if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(links.ferry);
+        return copyOffscreen(links.ferry);
+    }
     if (menuItemId === "ferry" || menuItemId === "direct") return api.tabs.create({ url: links[menuItemId] });
 }
 

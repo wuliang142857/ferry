@@ -6,7 +6,7 @@ const otherTypes = [
     "zst", "msi", "dmg", "pkg", "deb", "rpm", "appimage", "apk", "iso", "jar",
 ];
 const defaults = {
-    enabled: true,
+    enabled: false,
     scope: "exclude",
     include: [],
     exclude: [],
@@ -102,4 +102,44 @@ function destinationRule(text) {
             (!port || port === (target.port || (target.protocol === "https:" ? "443" : "80"))) &&
             (!matchPath || matchPath(target.pathname)) && (!matchQuery || matchQuery(target.search)),
     };
+}
+
+async function readRouting() {
+    const data = await storage.local.get({ rules: defaults, ferryOrigin: null, routingOrigin: null });
+    data.rules = normalizeRules(data.rules);
+    return data;
+}
+
+function matchesFile(name, suffixes) {
+    const lower = name.toLowerCase();
+    // Unchecking tar.gz must work even when standalone gz files are selected.
+    const archive = lower.match(/\.(tar\.(?:gz|bz2|xz|zst))$/);
+    if (archive) return suffixes.includes(archive[1]);
+    return suffixes.some(suffix => lower.endsWith("." + suffix));
+}
+
+function matchingDownload({ ferryOrigin, routingOrigin, rules }, page, href, download) {
+    const origin = ferryOrigin ?? defaultOrigin;
+    if (!rules.enabled || routingOrigin !== origin || !href) return;
+    const instance = new URL(origin);
+    let url;
+    try {
+        url = new URL(href);
+    } catch {
+        return;
+    }
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) return;
+    const host = url.hostname.toLowerCase().replace(/\.$/, "");
+    const server = instance.hostname.replace(/\.$/, "");
+    if (new URL(page).hostname.replace(/\.$/, "") === server || host === server || host === new URL(defaultOrigin).hostname) return;
+    const listed = rules[rules.scope].some(pattern => destinationRule(pattern)?.matches(host, url));
+    if (rules.scope === "include" ? !listed : listed) return;
+
+    let filename = url.pathname.split("/").pop();
+    try {
+        filename = decodeURIComponent(filename);
+    } catch {
+        // A malformed escape can still precede a valid file extension.
+    }
+    if (matchesFile(filename, rules.suffixes) || matchesFile(download, rules.suffixes)) return instance.href + url.href;
 }

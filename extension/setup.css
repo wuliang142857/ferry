@@ -1,0 +1,46 @@
+main { padding-block: clamp(24px, 6vh, 68px); }
+header { font-size: 21px; }
+h1 { margin: 28px 0 12px; }
+section { margin: 24px 0 18px; }
+label { font-weight: 600; }
+#reset-origin { float: right; background: none; border: 0; padding: 2px; }
+input {
+    width: 100%;
+    margin: 7px 0 0;
+    padding: 11px 14px;
+    background: white;
+    color: inherit;
+    border: 1px solid #bdcbe1;
+    border-radius: 8px;
+    font: inherit;
+}
+input[aria-invalid=true] { border-color: #ac291d; }
+#error:not(:empty) { margin: 6px 0; }
+#choices { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+#choices button {
+    display: block;
+    width: 100%;
+    padding: 15px 44px 15px 18px;
+    text-align: left;
+    position: relative;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    color: inherit;
+}
+#choices button:focus-visible { outline-offset: -3px; }
+#choices button + button { border-top: 1px solid var(--line); }
+#choices button::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 5px);
+    right: 22px;
+    width: 8px;
+    height: 8px;
+    border: solid var(--blue);
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+}
+#choices span { display: block; color: #465469; font-size: 14px; margin-top: 3px; }
+a { color: var(--blue); white-space: nowrap; }
+#status { overflow-wrap: anywhere; }

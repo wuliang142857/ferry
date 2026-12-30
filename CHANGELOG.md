@@ -3,6 +3,16 @@
 Releases through v0.5.0 predate the GitHub source snapshot and used
 separate client and extension versions.
 
+## 0.8.0 (unreleased)
+
+- Route matching clicks without changing page links. Keep middle clicks,
+  new tabs, direct bypass and manual link actions.
+- Choose automatic routing, right-click only or off in setup. Upgrades
+  preserve rules and server settings but require fresh approval. Imports
+  also pause routing until you approve the server again.
+- Require Firefox 140 or newer on desktop for built-in data consent.
+- Include the extension privacy policy offline and serve it at `/privacy/`.
+
 ## 0.7.0
 
 - Download Chrome and Firefox extensions and Go clients for macOS,

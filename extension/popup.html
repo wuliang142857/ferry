@@ -12,33 +12,19 @@
         <img src="icons/48.png" width="30" height="30" alt="">
         <h1>Ferry</h1>
         <label class="switch" id="toggle" hidden><span id="state"></span>
-            <input id="enabled" type="checkbox" role="switch" aria-label="Rewrite download links">
+            <input id="enabled" type="checkbox" role="switch" aria-label="Automatically route matching download clicks">
         </label>
     </header>
     <section id="instance" aria-label="Ferry instance">
         <div class="instance-row">
             <strong id="active-origin" aria-live="polite"></strong>
-            <button id="change-origin" aria-expanded="false" aria-controls="origin-editor" disabled>Change</button>
-        </div>
-        <div id="origin-editor" hidden>
-            <form id="origin-form" novalidate>
-                <input id="origin" type="url" aria-label="Ferry HTTPS address" placeholder="https://ferry.example.com"
-                       aria-describedby="origin-error" autocomplete="off" spellcheck="false">
-                <button>Save</button>
-            </form>
-            <p id="origin-error" role="alert"></p>
-            <button id="reset-origin">Restore default</button>
+            <a href="setup.html" target="_blank" rel="noopener">Change</a>
         </div>
     </section>
-    <section id="review-origin" hidden aria-labelledby="review-title">
-        <h2 id="review-title">Choose where downloads go</h2>
-        <p>Opening a Ferry link sends the full download URL, including query parameters and signed tokens,
-            to <strong id="review-host"></strong>. Only use a server you trust.</p>
-        <p id="review-mode"></p>
-        <div class="row">
-            <button id="confirm-origin">Confirm address</button>
-            <button id="later">Not now</button>
-        </div>
+    <section id="review-origin" hidden>
+        <h2>Ferry is off</h2>
+        <p>Choose a trusted server and decide when to send it download URLs.</p>
+        <a href="setup.html" target="_blank" rel="noopener">Set up Ferry</a>
     </section>
     <p id="error" role="alert"></p>
     <main hidden>
@@ -70,10 +56,11 @@
             </form>
             <div class="types" id="other"></div>
         </details>
-        <p id="empty" hidden>Select at least one type to rewrite links.</p>
+        <p id="empty" hidden>Select at least one type for automatic downloads.</p>
     </main>
     <footer>
-        <span id="disclosure" hidden>Opening a matched link sends its URL, including query parameters, to <strong id="recipient"></strong>.</span>
+        <span id="disclosure" hidden>Ferry sends download URLs, including query parameters and signed tokens, to <strong id="recipient"></strong>.</span>
+        <button id="revoke" hidden>Revoke access</button>
         <a href="backup.html" target="_blank" rel="noopener">Import &amp; export settings</a>
     </footer>
 </body>

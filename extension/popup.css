@@ -14,11 +14,8 @@ header { padding: 16px 18px; border-bottom: 1px solid var(--line); }
 #instance { padding: 8px 18px; border-bottom: 1px solid var(--line); background: #f8fafd; }
 .instance-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #active-origin { font-size: 13px; font-weight: 500; }
-#active-origin, #recipient, #reset-origin { overflow-wrap: anywhere; }
-#origin-form { margin-top: 6px; }
-#origin { min-width: 0; font-size: 13px; }
-#origin[aria-invalid=true] { border-color: #ac291d; }
-#reset-origin { margin-top: 6px; padding-left: 0; }
+#active-origin, #recipient { overflow-wrap: anywhere; }
+a { color: var(--blue); font-size: 13px; text-underline-offset: 3px; }
 h1 { margin: 0; font-size: 23px; letter-spacing: -.05em; }
 h2 { font-size: 14px; margin: 0 auto 0 0; }
 .switch { margin-left: auto; font-size: 13px; font-weight: 500; }
@@ -80,14 +77,20 @@ form button { padding: 8px 14px; background: var(--blue); color: white; border-r
 .tags button { color: #13499f; background: #edf3fd; padding: 4px 9px; border-radius: 6px; overflow-wrap: anywhere; }
 p, footer { font-size: 12px; color: #526379; }
 p { margin: 8px 0 0; }
-#error, #origin-error { color: #ac291d; }
-#error:empty, #origin-error:empty { display: none; }
+#error { color: #ac291d; }
+#error:empty { display: none; }
 footer { border-top: 1px solid var(--line); padding: 11px 18px 14px; background: #f8fafd; }
 footer a { display: block; width: fit-content; margin-top: 7px; color: var(--blue); font-weight: 500; text-underline-offset: 3px; }
 
 #review-origin { padding: 18px; }
 #review-origin p { font-size: 13px; line-height: 1.55; }
-#review-host { overflow-wrap: anywhere; color: #101f36; }
-#review-origin .row { margin: 16px 0 0; gap: 16px; }
-#confirm-origin { padding: 9px 16px; color: white; background: var(--blue); border-radius: 7px; }
+#review-origin a { display: inline-block; margin-top: 12px; }
+#disclosure { display: block; }
+#revoke { padding: 0; margin-top: 7px; float: right; }
 #error:not(:empty) { padding: 8px 18px; }
+
+@media (min-width: 600px) {
+    html { background: #f8fafd; }
+    body { margin: 6vh auto; border-radius: 14px; box-shadow: 0 5px 28px #101f3618; }
+    footer { border-radius: 0 0 14px 14px; }
+}

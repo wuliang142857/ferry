@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Download privacy · Ferry Downloads</title>
+    <link rel="icon" href="icons/48.png">
+    <link rel="stylesheet" href="backup.css">
+    <link rel="stylesheet" href="setup.css">
+    <script defer src="settings.js"></script>
+    <script defer src="setup.js"></script>
+</head>
+<body>
+    <main>
+        <header><img src="icons/48.png" width="36" height="36" alt="">Ferry Downloads</header>
+        <h1>How should Ferry handle downloads?</h1>
+        <p>Use a server you trust. It receives the <strong>full download URL</strong>, including query
+            parameters and signed tokens that may grant access to private files. It can read the file it fetches.</p>
+        <section>
+            <label for="origin">Ferry server</label>
+            <button id="reset-origin" disabled>Restore default</button>
+            <input id="origin" type="url" autocomplete="off" spellcheck="false" placeholder="https://ferry.example.com"
+                   aria-describedby="error" disabled>
+            <p id="error" role="alert"></p>
+        </section>
+        <div id="choices" hidden>
+            <button id="auto"><strong>Allow automatic routing</strong>
+                <span id="scope"></span></button>
+            <button id="manual"><strong>Allow right-click only</strong>
+                <span>Send a link only when you choose “Download with Ferry” from its menu.</span></button>
+            <button id="decline"><strong>Turn Ferry off</strong>
+                <span>Download directly and stop sending links to Ferry.</span></button>
+        </div>
+        <p id="status" role="status"></p>
+        <a id="settings" href="popup.html" hidden>Review your download rules</a>
+        <footer>Ferry checks links locally when you click. Change your choice anytime in the toolbar.
+            <a href="privacy.html" target="_blank" rel="noreferrer">Privacy policy</a></footer>
+    </main>
+</body>
+</html>
