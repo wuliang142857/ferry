@@ -43,8 +43,14 @@ func TestForwardProxy(t *testing.T) {
 		if r.Method != "POST" || r.RequestURI != "/upload?q=ferry&x=+%2f" || r.Header.Get("Authorization") != "Bearer upstream" || r.Header.Get("Proxy-Authorization") != "" {
 			t.Error("unexpected request or leaked proxy credentials")
 		}
+		if err := http.NewResponseController(w).EnableFullDuplex(); err != nil {
+			t.Error(err)
+			return
+		}
 		w.WriteHeader(http.StatusCreated)
-		io.Copy(w, r.Body)
+		if _, err := io.Copy(w, r.Body); err != nil {
+			t.Error(err)
+		}
 	})
 	for _, tc := range []struct {
 		scheme string

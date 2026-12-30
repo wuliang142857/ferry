@@ -66,6 +66,12 @@ func (p *proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Expected an absolute HTTP URL.", http.StatusBadRequest)
 			return
 		}
+		// An upstream can start responding while the transport is still uploading.
+		// Do not let the HTTP/1 server drain the rest of the request body.
+		if err := http.NewResponseController(w).EnableFullDuplex(); err != nil {
+			http.Error(w, "Unable to stream the request.", http.StatusInternalServerError)
+			return
+		}
 		p.httpProxy.ServeHTTP(w, r)
 		return
 	}
