@@ -3,7 +3,7 @@
 Releases through v0.5.0 predate the GitHub source snapshot and used
 separate client and extension versions.
 
-## 0.8.0 (unreleased)
+## 0.8.0
 
 - Route matching clicks without changing page links. Keep middle clicks,
   new tabs, direct bypass and manual link actions.
