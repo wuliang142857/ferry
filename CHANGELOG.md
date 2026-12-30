@@ -1,0 +1,44 @@
+# Changelog
+
+Ferry and Ferry Downloads use independent versions. Releases through
+v0.5.0 predate the GitHub source snapshot.
+
+## Unreleased
+
+- Filter credentials on cross-origin redirects with or without a host
+  allowlist. Unrestricted downloads now share the ten-redirect limit.
+- Isolate download responses from the homepage. HTML, XML and SVG download
+  as attachments. Upstream cookies and site controls are removed.
+- Ferry Downloads 0.7.0 requires approval of the receiving server, including
+  on upgrade. Saved rules survive. Changing servers pauses proxy actions.
+- Run checks from a fresh checkout and build versioned client and extension
+  archives with source metadata, notices and SHA-256 checksums.
+
+## 0.5.0
+
+- Serve HTTP, HTTPS CONNECT and SOCKS5 TCP CONNECT on one loopback port.
+- Allow cross-origin range preflights and verify interrupted downloads.
+- Ferry Downloads 0.6.0 adds one-time link actions and portable backups.
+
+## 0.4.0
+
+- Support independent self-hosted instances, optional download tokens
+  and destination allowlists.
+- Let users change the extension server and choose include or exclude
+  rules with wildcard support.
+
+## 0.3.0
+
+- Add the Go client and authenticated WebSocket tunnel for HTTP and HTTPS.
+- Include Chrome and Firefox downloads, npm dependencies and a Makefile.
+
+## 0.2.0
+
+- Build copyable download links in the browser and preserve URL queries
+  and fragments. Move the maintainers' instance to its current hostname.
+
+## 0.1.0
+
+- Migrate to an ES module Worker with local integration checks.
+- Stream request bodies, preserve query strings and handle CORS and
+  upstream failures. Omit URLs from application logs.

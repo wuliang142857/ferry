@@ -218,6 +218,37 @@ Run `make download-secret` again to rotate the token. To restore anonymous
 downloads, run `make remove-download-secret`. Both commands affect the
 selected Worker immediately and leave the host list and tunnel token intact.
 
+### Limit abuse on a public instance
+
+Anyone who can reach an unrestricted instance can use your Worker for
+downloads. For a small team, start with a dedicated hostname and
+`FERRY_ALLOWED_HOSTS` set to the exact download and CDN hosts. Use a
+download token for scripts that can send a header. Keep the tunnel
+disabled unless your clients need it.
+
+For a custom domain on your Cloudflare zone, add a
+[rate limiting rule](https://developers.cloudflare.com/waf/rate-limiting-rules/)
+for Ferry. For example, on a dedicated host, match
+`http.host eq "ferry.example.com"` where your plan supports this expression.
+Count by source IP. A starting point for light personal use is 30 requests
+per 10 seconds, with a 10-second block if available. Choose values your
+plan supports and review actual traffic before enforcing them.
+
+- Test normal downloads and multiple range requests from the same IP.
+  Shared networks, parallel transfers and retries can reach a threshold
+  quickly. A block can interrupt a resume or a new tunnel connection.
+- A zone rule covers matching traffic on that zone. Disable any other
+  public entry point, including `workers.dev`, if it would bypass the rule.
+  On a standalone `workers.dev` address, use the built-in access controls.
+- Check requests, CPU time, errors and subrequests in Cloudflare. Redirects
+  and retries add work. Request counts do not cap bytes or the lifetime of
+  an open connection. Review [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
+  and [pricing](https://developers.cloudflare.com/workers/platform/pricing/) for your account.
+
+If traffic spikes, restrict the allowed destinations first. An empty
+allowlist blocks downloads and new tunnels. Review the impact on existing
+users before deploying the change.
+
 ## Create a link
 
 Paste an HTTP or HTTPS address into **Destination URL** and click **Copy**.
@@ -502,6 +533,13 @@ commands and see [AGENTS.md](AGENTS.md) for the architecture and focused checks.
 | HTTP returns 502 or SOCKS5 reports an unreachable host | Check the client log. [Cloudflare TCP restrictions](https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/) can block private addresses and Cloudflare IP ranges even when a download link works. Ferry never retries the destination directly. |
 | Extension links use the wrong hostname | Open the popup, click **Change** and save and confirm the correct HTTPS origin. Refresh tabs opened before the extension was installed or updated. |
 
+## Project resources
+
+- [Changelog](CHANGELOG.md) and [contribution guide](CONTRIBUTING.md)
+- [Privacy and data flow](PRIVACY.md) and [private security reports](SECURITY.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
+
 ## License
 
-[Apache License 2.0](LICENSE)
+[Apache License 2.0](LICENSE). See the [original attribution](NOTICE) and
+[third-party notices](THIRD_PARTY_NOTICES).
