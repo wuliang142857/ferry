@@ -105,7 +105,9 @@ with the corresponding upload archives. ZIP timestamps may differ.
 - Confirm the matching release assets exist before deploying the Worker.
   Verify the public policy URL after deployment and before submission.
 - Upload only `ferry-chrome.zip` or `ferry-firefox.zip` as the extension.
-  Provide `review-source.zip` separately to Mozilla.
+  Select desktop Firefox only. Declaring `gecko_android` in the manifest
+  would lock the Android option on. If Mozilla requests source files,
+  provide `review-source.zip` separately.
 - Use `128.png` for the icon and `tile.png` for the Chrome small promo tile.
   Use the matching browser's setup and rules screenshots.
 - Use the publisher's verified contact in the dashboard. Confirm the

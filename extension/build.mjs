@@ -40,7 +40,6 @@ for (const browser of ["chrome", "firefox"]) {
         config.permissions = manifest.permissions.filter(name => name !== "offscreen");
         config.background = { scripts: ["settings.js", "background.js"] };
         config.browser_specific_settings = {
-            gecko_android: { strict_min_version: "142.0" },
             gecko: {
                 id: "downloads@" + origin.hostname,
                 strict_min_version: "140.0",

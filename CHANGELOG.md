@@ -3,6 +3,11 @@
 Releases through v0.5.0 predate the GitHub source snapshot and used
 separate client and extension versions.
 
+## 0.8.1
+
+- Limit the Firefox store listing to desktop Firefox 140 and later.
+  The previous manifest also declared support for Android.
+
 ## 0.8.0
 
 - Route matching clicks without changing page links. Keep middle clicks,
