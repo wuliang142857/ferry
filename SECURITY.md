@@ -3,11 +3,8 @@
 ## Report a security issue privately
 
 Do not include security findings in public issues, pull requests or build
-logs. Use **Security → Report a vulnerability** on the
-[Ferry repository](https://github.com/wuliang142857/ferry/security) when
-available. While the repository is private, contact the owner through your
-existing private collaboration channel. If you have no private channel,
-request one from a maintainer without disclosing the finding.
+logs. Use GitHub's [private vulnerability report form](https://github.com/wuliang142857/ferry/security/advisories/new)
+or select **Security → Report a vulnerability** in the Ferry repository.
 
 Include the affected component, commit or version, expected behavior,
 impact and a minimal example using local test data. Redact tokens, cookies,

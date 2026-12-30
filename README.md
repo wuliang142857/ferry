@@ -21,12 +21,32 @@ can open it without installing Ferry.
 
 ## Deploy to Cloudflare
 
-<!-- Enable after public source verification on the default branch.
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/wuliang142857/ferry)
--->
+You need a Cloudflare account with a [workers.dev subdomain](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
+You can serve download links without Go, a custom domain or a tunnel token.
 
-You need a Cloudflare account, Make and Node.js 22.19 or later with npm.
-From the root of a fresh checkout, run one command.
+**Downloads are public by default.** If you need to restrict destinations
+from the first request, [set the host allowlist](#control-access) in your
+checkout before [deploying from the terminal](#deploy-from-the-terminal).
+The [optional tunnel](#enable-the-tunnel) stays off until you set its secret.
+
+### Deploy from your browser
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/wuliang142857/ferry)
+
+1. Sign in to Cloudflare and select the account that will run Ferry.
+2. Connect GitHub or GitLab. Choose a new repository for your copy of
+   Ferry and an unused Worker name.
+3. Keep the default build and deploy commands. Select **Deploy**.
+4. When the build succeeds, open your Worker's `workers.dev` URL and
+   [verify your instance](#verify-your-instance).
+
+Cloudflare connects the new repository to Workers Builds. Make future
+changes in your copy. Pushing to its production branch triggers a deployment.
+
+### Deploy from the terminal
+
+Install Make and Node.js 22.19 or later with npm. From the root of a fresh
+checkout, run one command.
 
 ```sh
 make deploy
@@ -34,34 +54,35 @@ make deploy
 
 Make installs the locked npm dependencies, checks the Worker and runs
 Wrangler. Follow the [Cloudflare sign-in prompts](https://developers.cloudflare.com/workers/wrangler/commands/general/#login)
-if needed. Select your account and set up a [workers.dev subdomain](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)
-if you don't have one. You don't need Go, a custom domain or a tunnel token
-to serve download links.
+if needed and select your account.
 
 The default Worker name is **`ferry-worker`**. Subsequent deployments update
 that Worker in the selected account. If the name is already in use for another
 service, change the top-level `name` in [wrangler.toml](wrangler.toml) first.
 Use `make worker` to check and bundle the Worker without publishing it.
 
-**Downloads are public by default.** To limit destinations from the first
-deployment, [set the host allowlist](#control-access) before running
-`make deploy`. The tunnel stays disabled until you set its own token.
-
 ### Verify your instance
 
-Copy the HTTPS origin printed by Wrangler. Replace the example below with
+Copy the HTTPS origin from the Cloudflare dashboard or Wrangler output.
+Open it and click **Use example**. The generated link should start with
+your own hostname. Copy it into a new tab. Your browser should download
+the Example Domain HTML file.
+
+To check from a terminal, replace the example below with
 your own address, without a trailing slash. Keep this variable set in the
 terminal where you run the client or build the extension.
 
 ```sh
 export FERRY_ORIGIN=https://ferry-worker.your-subdomain.workers.dev
 curl --noproxy '*' -I "$FERRY_ORIGIN/"
-curl --noproxy '*' -fS "$FERRY_ORIGIN/https://example.com/"
+curl --noproxy '*' -fsS --compressed "$FERRY_ORIGIN/https://example.com/"
+curl --noproxy '*' -i "$FERRY_ORIGIN/tunnel"
 ```
 
 Expect a 200 response for the homepage and the Example Domain page for the
-second request. Open the homepage and click **Use example**. The resulting
-link should start with your own hostname.
+second request. On a fresh deployment, the last request should return
+HTTP `404` with the message `Tunnel disabled.` After you enable the tunnel,
+the same request without a token returns `401`.
 
 `FERRY_ORIGIN` selects the instance for `make proxy` and the packaged default
 for `make extensions`. Both default to the [maintainers' instance](https://ferry.vibelab.tools/).
@@ -328,15 +349,20 @@ the destination certificate for HTTPS. No local CA is required.
 ### Enable the tunnel
 
 If you operate the Worker, generate a long random token in a password manager.
-From the same checkout and Cloudflare account you used to deploy, run the
-following command and paste the token at the prompt.
+Choose one way to add it to the deployed Worker.
+
+- **Dashboard.** Open your Worker, go to **Settings → Variables and Secrets**
+  and add a **Secret** named `FERRY_TOKEN`. Paste the token and select
+  **Deploy**. Keep the token out of the repository and build settings.
+- **Terminal.** From the same checkout and Cloudflare account you used to
+  deploy, run the following command and paste the token at the prompt.
 
 ```sh
 make secret
 ```
 
-This sets the [Worker secret](https://developers.cloudflare.com/workers/configuration/secrets/)
-`FERRY_TOKEN` and deploys a new version immediately. Share the token only with
+Both methods set the [Worker secret](https://developers.cloudflare.com/workers/configuration/secrets/)
+`FERRY_TOKEN` and deploy a new version immediately. Share the token only with
 authorized clients. Replacing it requires updating and restarting the clients.
 If someone else operates the Worker, get the token from them and skip this step.
 
