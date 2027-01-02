@@ -3,6 +3,13 @@
 Releases through v0.5.0 predate the GitHub source snapshot and used
 separate client and extension versions.
 
+## 0.8.2
+
+- Enable Ferry directly from the popup and show an explicit On/Off switch.
+- Keep automatic and right-click download modes separate from the power switch.
+- Simplify setup to one enable action with a success screen and a link to settings.
+- Preserve download rules when Ferry is switched off.
+
 ## 0.8.1
 
 - Limit the Firefox store listing to desktop Firefox 140 and later.

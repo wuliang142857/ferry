@@ -1,6 +1,6 @@
 {
   "name": "ferry",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "main": "worker/src/index.ts",
   "repository": "https://github.com/wuliang142857/ferry.git",
   "author": "wuliang142857",
