@@ -1,10 +1,11 @@
-main { padding-block: clamp(24px, 6vh, 68px); }
+[hidden] { display: none !important; }
+main { width: min(640px, 100%); padding-block: clamp(24px, 6vh, 68px); }
 header { font-size: 21px; }
 h1 { margin: 28px 0 12px; }
 section { margin: 24px 0 18px; }
 label { font-weight: 600; }
 #reset-origin { float: right; background: none; border: 0; padding: 2px; }
-input {
+input[type=url] {
     width: 100%;
     margin: 7px 0 0;
     padding: 11px 14px;
@@ -16,31 +17,27 @@ input {
 }
 input[aria-invalid=true] { border-color: #ac291d; }
 #error:not(:empty) { margin: 6px 0; }
-#choices { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-#choices button {
-    display: block;
-    width: 100%;
-    padding: 15px 44px 15px 18px;
-    text-align: left;
-    position: relative;
-    border: 0;
-    border-radius: 0;
-    font: inherit;
-    color: inherit;
+fieldset { margin: 0; padding: 0; border: 0; }
+legend { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.mode {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
 }
-#choices button:focus-visible { outline-offset: -3px; }
-#choices button + button { border-top: 1px solid var(--line); }
-#choices button::after {
-    content: "";
-    position: absolute;
-    top: calc(50% - 5px);
-    right: 22px;
-    width: 8px;
-    height: 8px;
-    border: solid var(--blue);
-    border-width: 2px 2px 0 0;
-    transform: rotate(45deg);
-}
-#choices span { display: block; color: #465469; font-size: 14px; margin-top: 3px; }
-a { color: var(--blue); white-space: nowrap; }
-#status { overflow-wrap: anywhere; }
+.mode + .mode { margin-top: 10px; }
+.mode:has(:checked) { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); background: #f0f5ff; }
+.mode input { margin: 5px 0 0; accent-color: var(--blue); }
+.mode strong { font-size: 15px; }
+.mode span span { display: block; margin-top: 4px; color: #465469; font-size: 14px; font-weight: 400; }
+.consent { margin-top: 20px; font-size: 13px; line-height: 1.55; }
+#activate { display: block; width: 100%; margin-top: 18px; padding: 12px 18px; font-size: 15px; }
+.later { margin-top: 12px; text-align: center; font-size: 13px; }
+a { color: var(--blue); }
+#success { padding: 20px; border: 1px solid #bed8cc; background: white; border-radius: 10px; }
+#success .primary { display: inline-block; border-radius: 7px; padding: 11px 16px; margin: 18px 0 12px; text-decoration: none; font-weight: 600; }
+#success > p:last-child { font-size: 13px; }

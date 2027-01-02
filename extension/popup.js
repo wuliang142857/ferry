@@ -1,11 +1,19 @@
 const get = id => document.getElementById(id);
 let rules;
+let ferryOrigin;
+let approved = false;
+let changingAccess = false;
 
-function showAccess({ ferryOrigin, routingOrigin }) {
+function showAccess(data) {
+    ferryOrigin = data.ferryOrigin;
+    const { routingOrigin } = data;
     const origin = ferryOrigin ?? defaultOrigin;
-    const approved = routingOrigin === origin;
+    approved = routingOrigin === origin;
     get("review-origin").hidden = approved;
-    get("toggle").hidden = get("disclosure").hidden = get("revoke").hidden = !approved;
+    get("toggle").hidden = false;
+    get("disclosure").hidden = get("revoke").hidden = !approved;
+    get("activate").disabled = false;
+    get("activate-manual").hidden = false;
     document.querySelector("main").hidden = !approved;
     get("active-origin").textContent = origin;
     get("recipient").textContent = new URL(origin).host;
@@ -43,8 +51,12 @@ function showTags(id, key, values) {
 }
 
 function render() {
-    get("enabled").checked = rules.enabled;
-    get("state").textContent = rules.enabled ? "Automatic" : "Right-click only";
+    get("enabled").checked = approved;
+    get("state").textContent = approved ? "On" : "Off";
+    for (const radio of document.querySelectorAll("[name=mode]")) radio.checked = (radio.value === "auto") === rules.enabled;
+    get("mode-hint").textContent = rules.enabled
+        ? "Matching download clicks use Ferry. Alt-click downloads directly."
+        : "Clicks download directly. Right-click a link and choose Download with Ferry.";
     for (const radio of document.querySelectorAll("[name=scope]")) radio.checked = radio.value === rules.scope;
     const domains = rules[rules.scope];
     showTags("domains", rules.scope, domains);
@@ -67,6 +79,35 @@ function render() {
     get("all").disabled = defaults.suffixes.every(type => selected.has(type));
     get("clear").disabled = selected.size === 0;
     get("empty").hidden = selected.size > 0;
+}
+
+async function setAccess(enabled, automatic = true) {
+    if (changingAccess) return;
+    changingAccess = true;
+    get("enabled").disabled = get("activate").disabled = true;
+    get("error").textContent = "";
+    try {
+        const latest = await readRouting();
+        if (enabled && (latest.ferryOrigin ?? defaultOrigin) !== (ferryOrigin ?? defaultOrigin)) {
+            rules = latest.rules;
+            showAccess(latest);
+            get("error").textContent = "The server changed. Review it before enabling Ferry.";
+            return;
+        }
+        const update = { routingOrigin: enabled ? latest.ferryOrigin ?? defaultOrigin : null };
+        if (enabled) update.rules = { ...latest.rules, enabled: automatic };
+        await storage.local.set(update);
+        const data = await readRouting();
+        rules = data.rules;
+        showAccess(data);
+    } catch {
+        get("error").textContent = "Could not change Ferry access. Try again.";
+        get("activate").disabled = false;
+    } finally {
+        changingAccess = false;
+        get("enabled").disabled = false;
+        render();
+    }
 }
 
 async function save() {
@@ -109,19 +150,21 @@ readRouting().then(data => {
         showAccess(latest);
         render();
     });
-    get("revoke").onclick = async () => {
-        try {
-            await storage.local.set({ routingOrigin: null, rules: { ...rules, enabled: false } });
-        } catch {
-            get("error").textContent = "Could not revoke access. Try again.";
-        }
+    get("revoke").onclick = () => setAccess(false);
+    get("activate").onclick = () => setAccess(true);
+    get("activate-manual").onclick = event => {
+        event.preventDefault();
+        setAccess(true, false);
     };
     addCheckboxes("common", commonTypes);
     addCheckboxes("other", otherTypes);
     render();
 
     get("enabled").onchange = event => {
-        rules.enabled = event.target.checked;
+        setAccess(event.target.checked);
+    };
+    get("mode").onchange = event => {
+        rules.enabled = event.target.value === "auto";
         save();
     };
     get("scope").onchange = event => {

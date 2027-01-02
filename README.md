@@ -473,7 +473,8 @@ installed. Both packages appear in `build/extensions/`.
 Ferry starts off. Setup opens on installation and when upgrading from a
 version before 0.8.0. Your saved address and rules survive the upgrade.
 Refresh existing tabs after installing or upgrading. If you closed setup,
-open Ferry in the toolbar and choose **Set up Ferry**.
+open Ferry in the toolbar. The **Off** label and **Enable Ferry** button show
+that downloads are still direct.
 
 Check the **Ferry server** address. Official builds suggest the
 [public demo](https://ferry.vibelab.tools/). For your own server, enter
@@ -483,15 +484,21 @@ including query parameters and signed tokens, and can read the file.
 Use public files and a server you trust. See the [extension privacy
 summary](PRIVACY.md#browser-extension) or open **Privacy policy** in setup.
 
-- **Allow automatic routing** sends matching clicks through Ferry.
-  The initial rule covers all domains and the selected file types.
-- **Allow right-click only** keeps ordinary clicks direct. Choose this
-  first to configure rules before turning on automatic routing.
-- **Turn Ferry off** stops both automatic and manual proxy actions.
+Click **Enable Ferry** to approve the displayed server and enable automatic
+downloads. You can do this directly in the popup. Setup also lets you choose
+**Right-click only** before enabling. It confirms when Ferry is on and links
+to your download settings.
 
-The toolbar switch changes between automatic and right-click use.
+- **Automatic** sends matching download clicks through Ferry.
+  The initial rule covers all domains and the selected file types.
+- **Right-click only** keeps ordinary clicks direct. Right-click a link
+  and choose **Download with Ferry** to use the proxy for that download.
+
+The toolbar switch controls **On** and **Off**. Switching off stops both
+automatic and right-click proxy actions and preserves your rules. To
+re-enable, review the server disclosure and use the switch or **Enable Ferry**.
 **Change** opens setup to select another server or restore the default.
-**Revoke access** stops new proxy actions and preserves your rules.
+Closing setup without saving leaves the current settings unchanged.
 Using a proxy menu action without approval opens setup. Repeat the
 action after approval. **Download directly** remains available.
 

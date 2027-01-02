@@ -70,19 +70,19 @@ No credentials are required. Use only a public file. A sample is the Chrome
 ZIP on the [Ferry v0.7.0 release](https://github.com/wuliang142857/ferry/releases/tag/release/v0.7.0).
 Open the release in a fresh tab after installing the extension.
 
-1. Choose **Turn Ferry off**. Ordinary clicks remain direct. An unapproved
+1. Leave Ferry off. Ordinary clicks remain direct. An unapproved
    **Download with Ferry** action opens setup without forwarding the link.
-2. Select **Allow right-click only** with the suggested HTTPS server.
+2. Select **Right-click only** with the suggested HTTPS server, then **Enable Ferry**.
    Ordinary clicks stay direct. Use **Copy Ferry link** and paste into a
    text editor to see the server prefix. Use **Download with Ferry** to
    request the file through that server.
-3. Enable automatic routing. Select **Only listed**. Without any entries
+3. Select **Automatic** in the popup. Select **Only listed**. Without any entries
    the download stays direct. Add `github.com` and select ZIP. Verify the
    request starts at the configured Ferry server. Copy the original address
    using the browser's own link action to confirm the page link is intact.
 4. Switch to **All except listed**, add `github.com` to that list and check
    the download goes directly. Remove the exclusion and try Alt-click.
-5. Revoke access or import settings. A new proxy action should prompt for
+5. Turn off Ferry or import settings. A new proxy action should prompt for
    approval. The setup page links to an offline copy of the privacy policy.
 
 ## Rebuild from source

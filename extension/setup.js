@@ -14,41 +14,48 @@ input.oninput = () => {
 };
 reset.onclick = showDefault;
 
-async function choose(mode) {
-    const off = mode === "decline";
-    const origin = off ? null : parseOrigin(input.value.trim());
-    if (!off && !origin) {
+get("setup").onsubmit = async event => {
+    event.preventDefault();
+    const origin = parseOrigin(input.value.trim());
+    if (!origin) {
         get("error").textContent = "Enter an HTTPS origin without credentials, a path, query or fragment.";
         input.setAttribute("aria-invalid", "true");
         input.focus();
         return;
     }
-    get("choices").hidden = true;
+    get("activate").disabled = true;
     try {
         const { rules } = await readRouting();
-        rules.enabled = mode === "auto";
+        rules.enabled = document.querySelector("[name=mode]:checked").value === "auto";
         const update = { rules, routingOrigin: origin };
-        if (!off) update.ferryOrigin = origin === defaultOrigin ? null : origin;
+        update.ferryOrigin = origin === defaultOrigin ? null : origin;
         await storage.local.set(update);
-        input.disabled = reset.disabled = true;
-        get("settings").hidden = off;
+        get("setup").hidden = true;
+        get("success").hidden = false;
+        get("heading").textContent = "Ferry is on";
+        get("intro").hidden = true;
         get("error").textContent = "";
-        get("status").textContent = off ? "Ferry is off. You can close this tab."
-            : (rules.enabled ? "Automatic routing" : "Right-click downloads") + " enabled for " + origin + ". You can close this tab.";
+        get("result").textContent = rules.enabled
+            ? "Automatic downloads use " + origin + " when they match your rules."
+            : "Right-click a download link and choose Download with Ferry to use " + origin + ".";
     } catch {
-        get("choices").hidden = false;
         get("error").textContent = "Could not save your choice. Try again.";
+        get("activate").disabled = false;
     }
-}
+};
 
-readRouting().then(({ ferryOrigin, rules }) => {
+readRouting().then(({ ferryOrigin, routingOrigin, rules }) => {
     input.value = ferryOrigin ?? defaultOrigin;
     input.disabled = false;
     reset.disabled = input.value === defaultOrigin;
+    if (routingOrigin === (ferryOrigin ?? defaultOrigin)) {
+        get("heading").textContent = "Ferry download settings";
+        get("activate").textContent = "Save and enable Ferry";
+        document.querySelector("[name=mode][value=" + (rules.enabled ? "auto" : "manual") + "]").checked = true;
+    }
     get("scope").textContent = rules.scope === "exclude" && !rules.exclude.length
-        ? "Send matching file links from all domains when you click them. Right-click actions stay available."
-        : "Send links you click that match your saved domain and file rules. You can also use the link menu.";
-    for (const button of document.querySelectorAll("#choices button")) button.onclick = () => choose(button.id);
+        ? "Proxy matching file downloads when you click them. Other links open normally."
+        : "Proxy file downloads that match your saved domain and file rules.";
     get("choices").hidden = false;
 }, () => {
     get("error").textContent = "Could not load your settings. Reopen Ferry to try again.";

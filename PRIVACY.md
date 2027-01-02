@@ -25,7 +25,7 @@ activation, including in frames. Page links stay intact. Automatic routing
 and right-click proxy actions require approval of the chosen HTTPS server.
 An approved server receives the requested URL including query parameters
 and can read the file. Use public downloads. Choose **Right-click only** for
-manual control or **Revoke access** to stop new transfers.
+manual control or **Turn off Ferry** to stop new transfers.
 
 Official builds suggest the maintainers’ public instance. A custom build
 can set `FERRY_ORIGIN`. Rules, server choice and approval stay in local

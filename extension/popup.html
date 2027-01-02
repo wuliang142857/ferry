@@ -11,8 +11,8 @@
     <header>
         <img src="icons/48.png" width="30" height="30" alt="">
         <h1>Ferry</h1>
-        <label class="switch" id="toggle" hidden><span id="state"></span>
-            <input id="enabled" type="checkbox" role="switch" aria-label="Automatically route matching download clicks">
+        <label class="switch" id="toggle" hidden><span id="state">Off</span>
+            <input id="enabled" type="checkbox" role="switch" aria-label="Enable Ferry">
         </label>
     </header>
     <section id="instance" aria-label="Ferry instance">
@@ -23,11 +23,21 @@
     </section>
     <section id="review-origin" hidden>
         <h2>Ferry is off</h2>
-        <p>Choose a trusted server and decide when to send it download URLs.</p>
-        <a href="setup.html" target="_blank" rel="noopener">Set up Ferry</a>
+        <p>Turn on Ferry to proxy matching file downloads.</p>
+        <p class="consent">By enabling, you allow the server shown above to receive the full download URL,
+            including query parameters and signed tokens, and read the file. Use public files and a server you trust.
+            <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
+        <button id="activate" class="primary" disabled>Enable Ferry</button>
+        <a class="manual-start" id="activate-manual" href="#" hidden>Enable for right-click downloads only</a>
     </section>
     <p id="error" role="alert"></p>
     <main hidden>
+        <fieldset id="mode">
+            <legend>Download mode</legend>
+            <label><input type="radio" name="mode" value="auto">Automatic</label>
+            <label><input type="radio" name="mode" value="manual">Right-click only</label>
+            <p id="mode-hint"></p>
+        </fieldset>
         <h2 id="scope-label">Proxy downloads from</h2>
         <div id="scope" role="radiogroup" aria-labelledby="scope-label" aria-describedby="domain-hint">
             <label><input type="radio" name="scope" value="include">Only listed</label>
@@ -60,7 +70,7 @@
     </main>
     <footer>
         <span id="disclosure" hidden>Ferry sends download URLs, including query parameters and signed tokens, to <strong id="recipient"></strong>.</span>
-        <button id="revoke" hidden>Revoke access</button>
+        <button id="revoke" hidden>Turn off Ferry</button>
         <a href="backup.html" target="_blank" rel="noopener">Import &amp; export settings</a>
     </footer>
 </body>
